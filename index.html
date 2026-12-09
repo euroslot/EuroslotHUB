@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>EuroslotHUB</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" type="image/png" sizes="64x64" href="icona/icona-favicon-64.png">
+<link rel="icon" type="image/x-icon" href="icona/favicon.ico">
+<link rel="apple-touch-icon" href="icona/icona-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  html,body{margin:0;height:100%;background:#0b1020;color:#DADADA;font-family:Montserrat,Segoe UI,Arial,sans-serif}
+  .c{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;box-sizing:border-box}
+  .c img{width:120px;height:120px}
+  .c h1{margin:0;font-size:22px;letter-spacing:1px;color:#3CB4A5}
+  .c p{margin:0;font-size:14px;color:#A0A0A0;max-width:420px;line-height:1.5}
+  .c a{color:#fff;background:#007878;border:1px solid #3CB4A5;padding:10px 20px;text-decoration:none;font-weight:700;letter-spacing:.5px}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0b1020}
+</style>
+</head>
+<body>
+<div class="c" id="msg">
+  <img src="icona/icona-192.png" alt="EuroslotHUB">
+  <h1>EuroslotHUB</h1>
+  <p id="testo">Apertura dell'applicazione…</p>
+  <a id="apri" href="#" hidden>Apri EuroslotHUB</a>
+</div>
+<script>
+// Indirizzo della web app di Apps Script (Distribuisci → Gestisci distribuzioni → "URL dell'app web", finisce con /exec)
+const APP_URL = "INSERISCI_URL_APPS_SCRIPT_/exec";
+
+// "redirect" = porta alla web app (affidabile, l'indirizzo nella barra diventa quello di Google)
+// "iframe"   = mostra la web app dentro questa pagina: l'indirizzo e l'icona restano quelli di GitHub,
+//              ma l'accesso Google dentro una pagina incorporata può essere bloccato da alcuni browser
+const MODO = "redirect";
+
+(function () {
+  const testo = document.getElementById("testo"), apri = document.getElementById("apri");
+  if (!APP_URL.startsWith("https://")) {
+    testo.textContent = "Manca l'indirizzo della web app: imposta APP_URL in index.html.";
+    return;
+  }
+  // gli eventuali parametri dell'indirizzo (?reparto=... e simili) vengono passati all'applicazione
+  const url = APP_URL + location.search + location.hash;
+  apri.href = url; apri.hidden = false;
+  if (MODO === "iframe") {
+    const f = document.createElement("iframe");
+    f.src = url; f.title = "EuroslotHUB"; f.allow = "fullscreen; clipboard-write";
+    f.setAttribute("allowfullscreen", "");
+    document.body.appendChild(f);
+  } else {
+    location.replace(url);
+  }
+})();
+</script>
+</body>
+</html>
