@@ -1,0 +1,170 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ---- Euroslot HUB: base comune ---- */
+    body {
+      background: radial-gradient(circle at 80% 30%, #1d2b5c 0%, #0d1220 70%, #060810 100%) fixed;
+      color: #f3f4f6;
+      font-family: "Montserrat", sans-serif;
+    }
+    body.schermo-intero { padding: 1vh; height: 100vh; width: 100vw; display: flex; flex-direction: column; overflow: hidden; }
+    body.pagina { padding: 2vh 2vw 4vh; min-height: 100vh; }
+    a { color: inherit; }
+
+    /* Barra di navigazione */
+    .hub-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex-shrink: 0; margin-bottom: 1.2vh; font-size: max(12px, 1.4vh); font-weight: 700; }
+    .hub-nav a { text-decoration: none; text-transform: uppercase; letter-spacing: 0.5px; padding: 0.7vh 1.4vh; border-radius: 4px; border: 1px solid #5A5A5A; background-color: #161c2a; color: #DADADA; white-space: nowrap; }
+    .hub-nav a:hover { border-color: #3CB4A5; background-color: #1f273a; }
+    .hub-nav .hub-brand { background-color: #28367F; border-color: #2F76B8; color: #ffffff; }
+    .hub-nav .hub-rep { border-color: #3CB4A5; color: #3CB4A5; }
+    .hub-nav .hub-link.attivo { background-color: #007878; border-color: #3CB4A5; color: #ffffff; }
+    .hub-nav .hub-altro { opacity: 0.75; }
+    .hub-nav .hub-spazio { flex: 1; }
+    /* spazio per l'icona schermo intero (fissa in alto a destra, disegnata dal guscio) */
+    body.pagina .hub-nav { padding-right: 38px; }
+
+    /* Home e menu reparto */
+    .hub-wrap { max-width: 1100px; margin: 0 auto; }
+    .hub-titolo { color: #3CB4A5; font-size: 28px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; margin: 28px 0 6px; }
+    .hub-sotto { color: #A0A0A0; font-size: 14px; font-weight: 500; margin-bottom: 28px; }
+    .hub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+    .hub-card { display: block; text-decoration: none; background-color: #161c2a; border: 1px solid #5A5A5A; border-top: 6px solid #3CB4A5; border-radius: 8px; padding: 26px 24px; color: #ffffff; box-shadow: 0 4px 10px rgba(0,0,0,0.3); transition: background-color 0.2s, transform 0.1s; }
+    .hub-card:hover { background-color: #1f273a; border-color: #3CB4A5; }
+    .hub-card:active { transform: scale(0.99); }
+    .hub-card .ico { font-size: 34px; display: block; margin-bottom: 10px; }
+    .hub-card .nome { font-size: 22px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; display: block; }
+    .hub-card .desc { font-size: 13px; color: #A0A0A0; font-weight: 600; margin-top: 6px; display: block; }
+    .hub-card .stato { font-size: 11px; font-weight: 800; margin-top: 12px; display: inline-block; padding: 3px 8px; border-radius: 4px; border: 1px solid #f59e0b; color: #f59e0b; text-transform: uppercase; }
+    .hub-avviso { background-color: rgba(245, 158, 11, 0.15); border: 1px solid #f59e0b; border-radius: 4px; padding: 12px 16px; margin-bottom: 20px; font-size: 14px; font-weight: 700; }
+
+    header { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      border-bottom: 2px solid #5A5A5A; 
+      padding-bottom: 0.8vh; 
+      margin-bottom: 1.2vh; 
+      flex-shrink: 0; 
+    }
+    .header-left { display: flex; flex-direction: column; }
+    
+    /* Allontanamento degli elementi a destra dell'header per evitare sfarfallii */
+    .header-right { 
+      display: flex; 
+      align-items: center; 
+      gap: 35px; 
+      text-align: right; 
+    }
+    
+    h1 { color: #3CB4A5; font-size: 2.5vh; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; } 
+    header p { color: #A0A0A0; font-size: 1.3vh; margin-top: 2px; font-weight: 500; } 
+    
+    /* Spazio orologio bloccato orizzontalmente per eliminare microscatti */
+    #clock { 
+      font-family: "Montserrat", monospace; 
+      font-size: 2.5vh; 
+      font-weight: 700; 
+      color: #DADADA; 
+      min-width: 145px; 
+      text-align: right; 
+      display: inline-block;
+    } 
+    /* Pulsante di Reset Turno - Standard Istituzionale Euroslot EGLA */
+    .btn-reset-turno {
+      background-color: #28367F; 
+      border: 2px solid #2F76B8; 
+      color: #ffffff;
+      font-family: "Montserrat", sans-serif;
+      font-size: 1.2vh;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 1vh 2vh;
+      border-radius: 4px; 
+      cursor: pointer;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      transition: background-color 0.2s, border-color 0.2s, transform 0.1s;
+    }
+    .btn-reset-turno:hover { 
+      background-color: #1e2a61; 
+      border-color: #3CB4A5; 
+    }
+    .btn-reset-turno:active { 
+      transform: scale(0.97); 
+    }
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    /* Modali Touch Overlays */
+    .modal-overlay { display: none; position: fixed; inset: 0; background-color: rgba(17, 22, 34, 0.9); align-items: center; justify-content: center; padding: 24px; z-index: 50; }
+    .modal-content { background-color: #161c2a; border: 2px solid #5A5A5A; border-radius: 12px; width: 100%; max-width: 800px; padding: 32px; box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #5A5A5A; padding-bottom: 16px; margin-bottom: 24px; }
+    .modal-title { font-size: 32px; font-weight: 900; color: #fff; text-transform: uppercase; }
+    .modal-subtitle { font-size: 13px; color: #A0A0A0; margin-top: 4px; font-weight: 600; }
+    .btn-close { background-color: #5A5A5A; border: none; color: #e10019; font-size: 16px; font-weight: 700; padding: 12px 24px; border-radius: 4px; cursor: pointer; font-family: "Montserrat", sans-serif; }
+    
+    .form-group { margin-bottom: 24px; }
+    .form-label { display: block; font-size: 13px; font-weight: 700; color: #DADADA; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .form-select { width: 100%; background-color: #0d111a; border: 2px solid #5A5A5A; padding: 16px; font-size: 20px; font-weight: 700; color: #fff; outline: none; border-radius: 6px; font-family: "Montserrat", sans-serif; }
+    .form-input { width: 100%; background-color: #0d111a; border: 2px solid #5A5A5A; padding: 14px; font-size: 18px; color: #fff; outline: none; border-radius: 6px; font-family: "Montserrat", sans-serif; }
+    .form-input:focus { border-color: #3CB4A5; }
+    .stati-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .btn-stato { border: 2px solid #5A5A5A; background-color: #21293a; color: #DADADA; font-size: 18px; font-weight: 700; padding: 20px; border-radius: 6px; cursor: pointer; text-transform: uppercase; font-family: "Montserrat", sans-serif; }
+    
+    .btn-sel-produzione { background-color: #007878 !important; color: #fff !important; border-color: #3CB4A5 !important; }
+    .btn-sel-attrezzaggio { background-color: #f59e0b !important; color: #fff !important; border-color: #f59e0b !important; }
+    .btn-sel-stampo-attrezzeria { background-color: #f97316 !important; color: #fff !important; border-color: #f97316 !important; }
+    .btn-sel-guasto { background-color: #e10019 !important; color: #fff !important; border-color: #e10019 !important; }
+    .btn-sel-pausa { background-color: #5A5A5A !important; color: #fff !important; border-color: #A0A0A0 !important; }
+    .btn-sel-benestare-cq { background-color: #8B5CF6 !important; color: #fff !important; border-color: #C084FC !important; }
+
+    .btn-confirm-action { background-color: #e10019; color: white; border: none; font-size: 22px; font-weight: 700; padding: 24px; border-radius: 6px; cursor: pointer; text-transform: uppercase; font-family: "Montserrat", sans-serif; }
+    .btn-cancel-action { background-color: #5A5A5A; color: #DADADA; border: none; font-size: 22px; font-weight: 700; padding: 24px; border-radius: 6px; cursor: pointer; text-transform: uppercase; font-family: "Montserrat", sans-serif; }
+    .loader { text-align: center; font-size: 20px; color: #3CB4A5; padding: 80px 0; width: 100%; grid-column: 1 / -1; font-weight: 700; }
+    .banner { display: none; flex-shrink: 0; border-radius: 4px; padding: 0.7vh 1.2vh; margin-bottom: 1.2vh; font-size: 1.4vh; font-weight: 700; text-align: center; color: #ffffff; background-color: rgba(225, 0, 25, 0.18); border: 1px solid #e10019; }
+    .banner.warn { background-color: rgba(245, 158, 11, 0.15); border-color: #f59e0b; }
+    .toast-container { position: fixed; left: 50%; bottom: 9vh; transform: translateX(-50%); z-index: 200; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
+    .toast { background-color: #161c2a; border: 2px solid #3CB4A5; border-left-width: 8px; color: #ffffff; padding: 14px 22px; border-radius: 6px; font-size: 16px; font-weight: 700; max-width: 80vw; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6); }
+    .toast.errore { border-color: #e10019; }
+    .toast.avviso { border-color: #f59e0b; }
+    .form-errore { display: none; color: #e10019; font-size: 14px; font-weight: 700; margin-top: 8px; }
+    .btn-sel-generico { background-color: #28367F !important; color: #fff !important; border-color: #2F76B8 !important; }
+
+    /* ---- Style guide EGLA 2025 ---- */
+    :root {
+      --verde-1: #3CB4A5; --verde-2: #007878; --verde-sec: #008B92;
+      --grigio-1: #A0A0A0; --grigio-2: #5A5A5A; --grigio-sec: #DADADA; --grigio-firma: #b6c0c6;
+      --blu: #28367F; --blu-sec: #2F76B8;
+      --firma: linear-gradient(90deg, #28367F 0 16.66%, #2F76B8 0 33.33%, #b6c0c6 0 50%, #3CB4A5 0 66.66%, #008B92 0 83.33%, #007878 0);
+    }
+    html { color-scheme: dark; }
+    body { color: var(--grigio-sec); }
+    h1, .hub-titolo, .modal-title { font-weight: 900; letter-spacing: 1px; text-transform: uppercase; }
+    /* Color signature: barra con i colori della palette */
+    body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 5px; background: var(--firma); z-index: 1000; }
+    body.schermo-intero { padding-top: calc(1vh + 5px); }
+    body.pagina { padding-top: calc(2vh + 5px); }
+    .modal-content { position: relative; }
+    .modal-content::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 5px; border-radius: 12px 12px 0 0; background: var(--firma); }
+
+    /* Logotipo EUROSLOT */
+    .logo-euroslot { display: block; height: 6.2vh; width: calc(6.2vh * 2.246); flex-shrink: 0; }
+    body.pagina .logo-euroslot { height: 68px; width: calc(68px * 2.246); }
+
+    /* Icone a tratto */
+    .ico { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.2em; flex-shrink: 0; }
+    .ico-lg { width: 46px; height: 46px; fill: none; stroke: var(--verde-1); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; display: block; margin-bottom: 12px; }
+    .modal-title .ico, .hub-titolo .ico { width: 0.95em; height: 0.95em; margin-right: 8px; vertical-align: -0.12em; }
+    .hub-nav .ico { margin-right: 6px; }
+    .hub-nav .hub-brand .ico, .hub-nav .hub-rep .ico { margin-right: 6px; }
+    .btn-cal-nav .ico { width: 1em; height: 1em; vertical-align: -0.12em; margin: 0; }
+    .hub-sotto { font-weight: 300; }
+</style>

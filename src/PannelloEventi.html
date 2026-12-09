@@ -1,0 +1,253 @@
+<style>
+  #ev-panel { position: fixed; left: 1vh; right: 1vh; z-index: 50; display: none; flex-direction: column; background: #0f1424; border: 1px solid #3CB4A5; border-radius: 6px; box-shadow: 0 12px 40px rgba(0,0,0,.6); font-family: "Montserrat", sans-serif; color: #DADADA; font-size: max(13px, 1.45vh); }
+  #ev-panel.aperto { display: flex; }
+  #ev-panel .evp-bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 2px solid #3CB4A5; flex-shrink: 0; }
+  #ev-panel .evp-tit { color: #3CB4A5; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; font-size: 1.15em; display: flex; align-items: center; gap: 8px; margin-right: auto; }
+  #ev-panel .evp-sub { color: #A0A0A0; font-weight: 500; text-transform: none; letter-spacing: 0; font-size: .8em; }
+  #ev-panel .evp-grp { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  #ev-panel .evp-lbl { color: #A0A0A0; font-size: .8em; text-transform: uppercase; letter-spacing: .5px; margin-right: 4px; }
+  #ev-panel button, #ev-panel select { font-family: inherit; font-size: .9em; font-weight: 700; color: #fff; background: #161c2a; border: 1px solid #5A5A5A; border-radius: 4px; padding: 7px 12px; cursor: pointer; text-transform: uppercase; letter-spacing: .4px; }
+  #ev-panel button.on { background: #007878; border-color: #3CB4A5; }
+  #ev-panel button.evp-x { background: #e10019; border-color: #e10019; }
+  #ev-panel .evp-flt { padding: 10px 14px; border-bottom: 1px solid #2b3350; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+  #ev-panel .evp-chip { display: inline-flex; align-items: center; gap: 7px; opacity: .45; text-transform: none; font-weight: 600; }
+  #ev-panel .evp-chip.on { opacity: 1; background: #1b2238; border-color: var(--ec, #3CB4A5); }
+  #ev-panel .evp-chip i { width: 10px; height: 10px; background: var(--ec, #3CB4A5); flex: none; }
+  #ev-panel .evp-chip small { color: #A0A0A0; font-weight: 500; }
+  #ev-panel .evp-body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px 18px; }
+  #ev-panel .evp-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  #ev-panel .evp-kpi { background: #161c2a; border: 1px solid #2b3350; border-top: 3px solid var(--ec, #fff); padding: 10px 12px; }
+  #ev-panel .evp-kpi .l { font-size: .78em; text-transform: uppercase; letter-spacing: .6px; color: #A0A0A0; font-weight: 700; }
+  #ev-panel .evp-kpi .v { font-size: 2em; font-weight: 900; color: var(--ec, #fff); line-height: 1.15; }
+  #ev-panel .evp-kpi .d { font-size: .8em; color: #A0A0A0; }
+  #ev-panel .evp-card { background: #161c2a; border: 1px solid #2b3350; border-top: 3px solid var(--ec, #fff); padding: 12px 14px; margin-bottom: 12px; min-width: 0; }
+  #ev-panel .evp-card h3 { font-size: .95em; text-transform: uppercase; letter-spacing: .8px; color: #fff; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  #ev-panel .evp-card h3::before { content: ""; width: 10px; height: 10px; background: var(--ec, #fff); }
+  #ev-panel .evp-nota { color: #A0A0A0; font-size: .8em; margin-bottom: 8px; }
+  #ev-panel .evp-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 12px; }
+  #ev-panel .evp-leg { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .85em; margin: 4px 0 8px; }
+  #ev-panel .evp-leg i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; }
+  #ev-panel table { width: 100%; border-collapse: collapse; font-size: .92em; }
+  #ev-panel th { text-align: center; color: #A0A0A0; font-size: .78em; text-transform: uppercase; letter-spacing: .5px; padding: 6px 8px; border-bottom: 2px solid #3CB4A5; position: sticky; top: 0; background: #161c2a; }
+  #ev-panel td { text-align: center; padding: 6px 8px; border-bottom: 1px solid #232b45; }
+  #ev-panel td.l, #ev-panel th.l { text-align: left; }
+  #ev-panel tr:nth-child(even) td { background: #ffffff05; }
+  #ev-panel .evp-tag { display: inline-block; border: 1px solid var(--ec); color: var(--ec); padding: 2px 8px; font-size: .78em; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; }
+  #ev-panel .evp-tw { overflow-x: auto; max-height: 420px; overflow-y: auto; }
+  #ev-panel .evp-vuoto { text-align: center; color: #A0A0A0; padding: 28px 8px; }
+  #ev-panel .evp-heat { display: grid; grid-template-columns: 34px repeat(24, minmax(0, 1fr)); gap: 2px; align-items: center; font-size: .75em; color: #A0A0A0; margin-top: 6px; }
+  #ev-panel .evp-heat i { height: 22px; background: #141a2e; display: block; }
+  #ev-panel .evp-heat .hh { text-align: center; }
+  #ev-panel svg text { fill: #DADADA; font-family: "Montserrat", sans-serif; }
+  #ev-panel svg .g { stroke: #ffffff12; }
+  #ev-panel .evp-hb { display: grid; grid-template-columns: minmax(90px, 34%) 1fr auto; gap: 4px 10px; align-items: center; font-size: .9em; }
+  #ev-panel .evp-hb .t { background: #141a2e; height: 14px; }
+  #ev-panel .evp-hb .t b { display: block; height: 100%; }
+</style>
+
+<div id="ev-panel" role="dialog" aria-label="Eventi">
+  <div class="evp-bar">
+    <div class="evp-tit"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span>Eventi macchina</span><span class="evp-sub" id="evp-agg"></span></div>
+    <div class="evp-grp"><span class="evp-lbl">Periodo</span><span id="evp-per"></span></div>
+    <div class="evp-grp"><span class="evp-lbl">Turno</span><select id="evp-turno" onchange="evpTurno(this.value)"></select></div>
+    <button class="evp-x" onclick="chiudiEventi()">Chiudi ✕</button>
+  </div>
+  <div class="evp-flt">
+    <div class="evp-grp"><span class="evp-lbl">Causali</span><span id="evp-caus"></span><button onclick="evpTutte(true)">Tutte</button><button onclick="evpTutte(false)">Nessuna</button></div>
+    <div class="evp-grp"><span class="evp-lbl">Macchine</span><span id="evp-mac"></span></div>
+  </div>
+  <div class="evp-body" id="evp-body"><div class="evp-vuoto">Caricamento…</div></div>
+</div>
+
+<script>
+(function () {
+  var MS = 86400000;
+  var FISSI = { "GUASTO": "#F84F38", "ATTREZZAGGIO": "#FFD60A", "STAMPO IN ATTREZZERIA": "#F97316", "BENESTARE CQ": "#8B5CF6" };
+  var NOMI = { "GUASTO": "Guasto", "ATTREZZAGGIO": "Attrezzaggio", "STAMPO IN ATTREZZERIA": "Stampo in attrezzeria", "BENESTARE CQ": "Benestare CQ" };
+  var PALETTE = ["#3CB4A5", "#2F76B8", "#E59632", "#3fd08f", "#ec6ead", "#7dd3fc", "#c4b5fd", "#a3e635", "#fb7185", "#9aa1b4"];
+  var PERIODI = [["oggi", "Oggi"], ["7", "7 gg"], ["30", "30 gg"], ["tutto", "Tutto"]];
+  var CHIAVE_SS = "evFiltri_" + (typeof REPARTO === "string" ? REPARTO : "x");
+  var EV = [], ERR = "", NOW = Date.now(), caricato = false, timer = null, colori = {};
+  var F = { per: "7", turno: "", caus: null, macOff: {} };
+
+  try { var s = JSON.parse(sessionStorage.getItem(CHIAVE_SS) || "null"); if (s) { F.per = s.per || "7"; F.turno = s.turno || ""; F.caus = s.caus || null; F.macOff = s.macOff || {}; } } catch (e) {}
+  function salva() { try { sessionStorage.setItem(CHIAVE_SS, JSON.stringify(F)); } catch (e) {} }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var E = function (v) { return (typeof esc === "function") ? esc(v) : String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  function p2(n) { return String(n).padStart(2, "0"); }
+  function num(v, d) { return Number(v).toLocaleString("it-IT", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+  function fdt(ms) { var d = new Date(ms); return p2(d.getUTCDate()) + "/" + p2(d.getUTCMonth() + 1) + " " + p2(d.getUTCHours()) + ":" + p2(d.getUTCMinutes()); }
+  function fdur(m) { if (m == null) return "–"; if (m < 60) return num(m, 0) + " min"; var r = Math.round(m % 60); return num(Math.floor(m / 60)) + " h" + (r ? " " + r + " min" : ""); }
+  function nome(k) { return NOMI[k] || (k.charAt(0) + k.slice(1).toLowerCase()); }
+  function col(k) { return colori[k] || "#9aa1b4"; }
+
+  function posiziona() {
+    var p = $("ev-panel"), h = document.querySelector("header"), f = document.querySelector(".global-footer-ticker");
+    var top = h ? h.getBoundingClientRect().bottom + 6 : 70, bot = f ? (window.innerHeight - f.getBoundingClientRect().top) + 6 : 40;
+    p.style.top = top + "px"; p.style.bottom = bot + "px";
+  }
+
+  function carica() {
+    try {
+      google.script.run
+        .withSuccessHandler(function (o) { imposta(o); render(); })
+        .withFailureHandler(function (e) { imposta({ ok: false, errore: (e && e.message) || String(e) }); render(); })
+        .getLogEventi(REPARTO);
+    } catch (e) { imposta({ ok: false, errore: String(e) }); render(); }
+  }
+
+  function imposta(o) {
+    caricato = true;
+    if (!o || !o.ok) { ERR = (o && o.errore) || "dati non disponibili"; EV = []; return; }
+    ERR = ""; NOW = o.adesso || Date.now();
+    EV = o.eventi.map(function (r) {
+      var aperto = r[6] == null, fine = aperto ? NOW : r[6], dm = Math.max(0, (fine - r[0]) / 60000);
+      var dur = !aperto && r[10] != null ? r[10] : (!aperto && r[7] != null ? r[7] : dm);
+      return { s: r[0], e: Math.max(fine, r[0]), aperto: aperto, m: r[1], d: r[2], ev: r[3], op: r[4], n: r[5], t: r[9] || "", dur: dur };
+    });
+    // colori stabili: i quattro eventi principali hanno il loro, gli altri a rotazione in ordine alfabetico
+    var tutte = {}; EV.forEach(function (x) { tutte[x.ev] = (tutte[x.ev] || 0) + 1; });
+    colori = {}; var i = 0;
+    Object.keys(tutte).sort().forEach(function (k) { colori[k] = FISSI[k] || PALETTE[(i++) % PALETTE.length]; });
+    if (!F.caus) { var base = Object.keys(FISSI).filter(function (k) { return tutte[k]; }); F.caus = base.length ? base : Object.keys(tutte); }
+    F.caus = F.caus.filter(function (k) { return tutte[k]; });
+    EV.cnt = tutte; $("evp-agg").textContent = "· aggiornato alle " + p2(new Date().getHours()) + ":" + p2(new Date().getMinutes());
+  }
+
+  function da() {
+    var g = Math.floor(NOW / MS) * MS;
+    if (F.per === "oggi") return g; if (F.per === "7") return g - 6 * MS; if (F.per === "30") return g - 29 * MS; return 0;
+  }
+  function filtrati() {
+    var f = da(), set = {}; F.caus.forEach(function (k) { set[k] = 1; });
+    return EV.filter(function (x) { return x.s >= f && set[x.ev] && !F.macOff[x.m] && (!F.turno || x.t === F.turno); }).sort(function (a, b) { return a.s - b.s; });
+  }
+
+  function barra() {
+    $("evp-per").innerHTML = PERIODI.map(function (p) { return '<button class="' + (F.per === p[0] ? "on" : "") + '" onclick="evpPer(\'' + p[0] + '\')">' + p[1] + '</button>'; }).join(" ");
+    var turni = {}; EV.forEach(function (x) { if (x.t) turni[x.t] = 1; });
+    var sel = $("evp-turno"); sel.innerHTML = '<option value="">Tutti</option>' + Object.keys(turni).sort().map(function (t) { return '<option value="' + E(t) + '"' + (F.turno === t ? " selected" : "") + ">" + E(t) + "</option>"; }).join("");
+    var ks = Object.keys(EV.cnt || {}).sort(function (a, b) { return (EV.cnt[b] - EV.cnt[a]); });
+    $("evp-caus").innerHTML = ks.map(function (k) { return '<button class="evp-chip ' + (F.caus.indexOf(k) >= 0 ? "on" : "") + '" style="--ec:' + col(k) + '" data-c="' + E(k) + '"><i></i>' + E(nome(k)) + ' <small>' + EV.cnt[k] + '</small></button>'; }).join(" ");
+    var ms = {}; EV.forEach(function (x) { if (x.m) ms[x.m] = 1; });
+    $("evp-mac").innerHTML = Object.keys(ms).sort().map(function (m) { return '<button class="evp-chip ' + (F.macOff[m] ? "" : "on") + '" data-m="' + E(m) + '"><i></i>' + E(m) + '</button>'; }).join(" ");
+  }
+
+  function timeline(ev) {
+    var ms = []; ev.forEach(function (x) { if (ms.indexOf(x.m) < 0) ms.push(x.m); }); ms.sort();
+    var from = da() || Math.floor(Math.min.apply(null, ev.map(function (x) { return x.s; })) / MS) * MS, to = Math.floor(NOW / MS) * MS + MS, span = to - from, days = span / MS;
+    var W = 1000, L = 70, R = 14, T = 28, RH = 26, h = T + ms.length * RH + 8, iw = W - L - R;
+    var X = function (t) { return L + Math.max(0, Math.min(1, (t - from) / span)) * iw; };
+    var s = '<svg viewBox="0 0 ' + W + " " + h + '" width="100%" role="img">';
+    ms.forEach(function (m, i) { var y = T + i * RH; s += '<rect x="' + L + '" y="' + y + '" width="' + iw + '" height="' + RH + '" fill="' + (i % 2 ? "transparent" : "#ffffff08") + '"/><text x="' + (L - 8) + '" y="' + (y + RH / 2 + 4) + '" text-anchor="end" font-weight="700" font-size="12">' + E(m) + "</text>"; });
+    if (days <= 3) { for (var t = from; t <= to; t += 3 * 3600000) { var d = new Date(t), hh = d.getUTCHours(); s += '<line class="g" x1="' + X(t) + '" x2="' + X(t) + '" y1="' + (T - 6) + '" y2="' + (h - 6) + '"/><text x="' + X(t) + '" y="' + (T - 12) + '" text-anchor="middle" font-size="10">' + (hh === 0 ? d.getUTCDate() + "/" + (d.getUTCMonth() + 1) : p2(hh) + ":00") + "</text>"; } }
+    else { var step = days > 60 ? 14 : days > 31 ? 7 : days > 14 ? 2 : 1; for (var k = 0; k < days; k += step) { var t2 = from + k * MS, d2 = new Date(t2); s += '<line class="g" x1="' + X(t2) + '" x2="' + X(t2) + '" y1="' + (T - 6) + '" y2="' + (h - 6) + '"/><text x="' + X(t2) + '" y="' + (T - 12) + '" text-anchor="middle" font-size="10">' + d2.getUTCDate() + "/" + (d2.getUTCMonth() + 1) + "</text>"; } }
+    ev.forEach(function (x) {
+      var i = ms.indexOf(x.m), y = T + i * RH + 5, x0 = X(x.s), w = Math.max(3, X(x.e) - x0);
+      var tip = x.m + " · " + nome(x.ev) + "\n" + fdt(x.s) + " → " + (x.aperto ? "in corso" : fdt(x.e)) + " (" + fdur(x.dur) + ")" + (x.op ? "\nOperatore: " + x.op : "") + (x.n ? "\nNote: " + x.n.slice(0, 160) : "");
+      s += '<rect x="' + x0 + '" y="' + y + '" width="' + w + '" height="' + (RH - 10) + '" fill="' + col(x.ev) + '"' + (x.aperto ? ' fill-opacity=".55" stroke="#fff" stroke-dasharray="3 2"' : "") + "><title>" + E(tip) + "</title></rect>";
+    });
+    return s + "</svg>";
+  }
+
+  function heat(ev) {
+    var M = []; for (var i = 0; i < 7; i++) M.push(new Array(24).fill(0));
+    ev.forEach(function (x) { var d = new Date(x.s); M[(d.getUTCDay() + 6) % 7][d.getUTCHours()]++; });
+    var mx = Math.max.apply(null, [1].concat([].concat.apply([], M))), G = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"], h = "<span></span>";
+    for (var q = 0; q < 24; q++) h += '<span class="hh">' + (q % 2 ? "" : q) + "</span>";
+    M.forEach(function (r, d) { h += '<span style="font-size:11px">' + G[d] + "</span>"; r.forEach(function (v, o) { h += "<i" + (v ? ' style="background:rgba(60,180,165,' + (0.2 + 0.8 * v / mx).toFixed(2) + ')"' : "") + ' title="' + G[d] + " " + p2(o) + ":00 · " + v + (v === 1 ? " evento" : " eventi") + '"></i>'; }); });
+    return '<div class="evp-heat">' + h + "</div>";
+  }
+
+  function hbars(righe) {
+    var mx = Math.max.apply(null, [1].concat(righe.map(function (r) { return r.v; })));
+    return '<div class="evp-hb">' + righe.map(function (r) { return "<span>" + E(r.n) + '</span><span class="t"><b style="width:' + (100 * r.v / mx).toFixed(1) + "%;background:" + r.c + '"></b></span><span>' + r.t + "</span>"; }).join("") + "</div>";
+  }
+
+  function stacked(ev, ks) {
+    var da_ = da() || Math.min.apply(null, ev.map(function (x) { return x.s; })), span = (Math.floor(NOW / MS) * MS - Math.floor(da_ / MS) * MS) / MS + 1, sett = span > 31;
+    var key = function (t) { var d = Math.floor(t / MS) * MS; if (sett) { var dw = (new Date(d).getUTCDay() + 6) % 7; d -= dw * MS; } return d; };
+    var m = {}; ev.forEach(function (x) { var k = key(x.s); (m[k] = m[k] || {}); m[k][x.ev] = (m[k][x.ev] || 0) + x.dur / 60; });
+    var chiavi = Object.keys(m).map(Number).sort(function (a, b) { return a - b; });
+    if (!chiavi.length) return '<div class="evp-vuoto">Nessun evento</div>';
+    var tot = chiavi.map(function (k) { return ks.reduce(function (p, c) { return p + (m[k][c] || 0); }, 0); }), mx = Math.max.apply(null, [1].concat(tot));
+    var W = 1000, H = 230, L = 46, R = 10, T = 14, B = 34, iw = W - L - R, ih = H - T - B, bw = Math.min(46, iw / chiavi.length * 0.7), s = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%">';
+    for (var g = 0; g <= 4; g++) { var y = T + ih - ih * g / 4; s += '<line class="g" x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" text-anchor="end" font-size="10">' + num(mx * g / 4, mx < 5 ? 1 : 0) + " h</text>"; }
+    chiavi.forEach(function (k, i) {
+      var cx = L + (i + .5) * iw / chiavi.length, acc = 0, d = new Date(k);
+      ks.forEach(function (c) { var v = m[k][c] || 0; if (!v) return; var hh = ih * v / mx; s += '<rect x="' + (cx - bw / 2) + '" y="' + (T + ih - (acc + v) / mx * ih) + '" width="' + bw + '" height="' + hh + '" fill="' + col(c) + '"><title>' + E(nome(c) + ": " + num(v, 1) + " h") + "</title></rect>"; acc += v; });
+      var skip = chiavi.length > 20 ? Math.ceil(chiavi.length / 20) : 1;
+      if (i % skip === 0) s += '<text x="' + cx + '" y="' + (H - 12) + '" text-anchor="middle" font-size="10">' + d.getUTCDate() + "/" + (d.getUTCMonth() + 1) + "</text>";
+    });
+    return s + "</svg>" + '<div class="evp-nota" style="margin:2px 0 0">' + (sett ? "Ore per settimana (inizio lunedì)" : "Ore per giorno") + "</div>";
+  }
+
+  function noteCq(x) {
+    var out = { rif: [], app: 0 };
+    String(x.n || "").split(" | ").forEach(function (seg) {
+      var t = seg.trim(), w = null, m = t.match(/^\[(\d{2}\/\d{2} \d{2}:\d{2})\]\s*/);
+      if (m) { w = m[1]; t = t.slice(m[0].length); }
+      var r = t.match(/^CQ NON APPROVATO:\s*(.*)$/i);
+      if (r) { var mot = r[1], art = "", a = mot.match(/\s*\[Art\.\s*([^\]]+)\]\s*$/i); if (a) { art = a[1].trim(); mot = mot.slice(0, a.index); } out.rif.push({ w: w || fdt(x.s), m: x.m, art: art, mot: mot.trim() || "(non indicato)" }); }
+      else if (/^CQ APPROVATO/i.test(t)) out.app++;
+    });
+    return out;
+  }
+
+  function render() {
+    barra();
+    var body = $("evp-body"), prev = body.scrollTop;
+    if (ERR) { body.innerHTML = '<div class="evp-vuoto">Impossibile leggere il Log_Fermi: ' + E(ERR) + "</div>"; return; }
+    var ev = filtrati(), nota = "Fonte: Log_Fermi, registrato dai capiturno. Gli eventi ancora in corso arrivano fino ad ora.";
+    if (!F.caus.length) { body.innerHTML = '<div class="evp-vuoto">Seleziona almeno una causale dai filtri qui sopra.</div>'; return; }
+    if (!ev.length) { body.innerHTML = '<div class="evp-vuoto">Nessun evento nel periodo e con i filtri selezionati.<div class="evp-nota">' + nota + "</div></div>"; return; }
+    var tot = ev.reduce(function (p, x) { return p + x.dur; }, 0), per = {};
+    ev.forEach(function (x) { (per[x.ev] = per[x.ev] || []).push(x); });
+    var ks = Object.keys(per).sort(function (a, b) { return sum(per[b]) - sum(per[a]); });
+    function sum(a) { return a.reduce(function (p, x) { return p + x.dur; }, 0); }
+    var h = '<div class="evp-kpis"><div class="evp-kpi" style="--ec:#fff"><div class="l">Eventi</div><div class="v">' + num(ev.length) + '</div><div class="d">' + num(tot / 60, 1) + " h totali</div></div>";
+    ks.slice(0, 8).forEach(function (k) { var a = per[k]; h += '<div class="evp-kpi" style="--ec:' + col(k) + '"><div class="l">' + E(nome(k)) + '</div><div class="v">' + num(a.length) + '</div><div class="d">' + num(sum(a) / 60, 1) + " h · media " + fdur(sum(a) / a.length) + "</div></div>"; });
+    h += "</div>";
+    h += '<div class="evp-card" style="--ec:#fff"><h3>Linea del tempo per macchina</h3><div class="evp-nota">Ogni barra è un evento · passa il mouse (o tocca) per durata, operatore e note · tratteggiato = ancora in corso</div><div class="evp-leg">' + ks.map(function (k) { return '<span><i style="background:' + col(k) + '"></i>' + E(nome(k)) + "</span>"; }).join("") + "</div>" + timeline(ev) + "</div>";
+    h += '<div class="evp-2"><div class="evp-card" style="--ec:#3CB4A5"><h3>Ore per causale</h3><div class="evp-nota">Durata totale degli eventi selezionati</div>' + hbars(ks.map(function (k) { return { n: nome(k), v: sum(per[k]), c: col(k), t: num(sum(per[k]) / 60, 1) + " h · " + per[k].length }; })) + "</div>";
+    h += '<div class="evp-card" style="--ec:#3CB4A5"><h3>Quando avvengono</h3><div class="evp-nota">Numero di eventi per giorno della settimana e ora di inizio</div>' + heat(ev) + "</div></div>";
+    h += '<div class="evp-card" style="--ec:#2F76B8"><h3>Andamento nel tempo</h3>' + stacked(ev, ks) + "</div>";
+    // causale x macchina
+    var mm = {}; ev.forEach(function (x) { (mm[x.m] = mm[x.m] || {}); (mm[x.m][x.ev] = mm[x.m][x.ev] || []).push(x); });
+    var righe = Object.keys(mm).map(function (m) { var t = 0; ks.forEach(function (k) { t += sum(mm[m][k] || []); }); return { m: m, t: t }; }).sort(function (a, b) { return b.t - a.t; });
+    h += '<div class="evp-card" style="--ec:#E59632"><h3>Macchine per causale</h3><div class="evp-nota">Numero di eventi · durata totale (passa il mouse per la media) · ordinate per ore totali</div><div class="evp-tw"><table><tr><th class="l">Macchina</th>' + ks.map(function (k) { return '<th style="color:' + col(k) + '">' + E(nome(k)) + "</th>"; }).join("") + "<th>Totale</th></tr>" +
+      righe.map(function (r) { return '<tr><td class="l"><b>' + E(r.m) + "</b></td>" + ks.map(function (k) { var a = mm[r.m][k]; return a ? '<td title="media ' + fdur(sum(a) / a.length) + '">' + a.length + " · " + num(sum(a) / 60, 1) + " h</td>" : "<td>–</td>"; }).join("") + "<td><b>" + num(r.t / 60, 1) + " h</b></td></tr>"; }).join("") + "</table></div></div>";
+    if (per["BENESTARE CQ"]) {
+      var rif = [], app = 0; per["BENESTARE CQ"].forEach(function (x) { var c = noteCq(x); app += c.app; rif = rif.concat(c.rif); });
+      var mot = {}; rif.forEach(function (r) { var k = r.mot.toLowerCase(); (mot[k] = mot[k] || { n: r.mot, c: 0 }).c++; });
+      var top = Object.keys(mot).map(function (k) { return mot[k]; }).sort(function (a, b) { return b.c - a.c; }).slice(0, 10);
+      h += '<div class="evp-card" style="--ec:#8B5CF6"><h3>Benestare CQ</h3><div class="evp-nota">Attesa media ' + fdur(sum(per["BENESTARE CQ"]) / per["BENESTARE CQ"].length) + " · " + app + " approvati · " + rif.length + " non approvati" + (app + rif.length ? " (" + num(100 * rif.length / (app + rif.length), 0) + "% di rifiuti)" : "") + '</div><div class="evp-2"><div><div class="evp-nota"><b>Motivi di rifiuto più frequenti</b></div>' +
+        (top.length ? hbars(top.map(function (t) { return { n: t.n, v: t.c, c: "#8B5CF6", t: t.c }; })) : '<div class="evp-vuoto">Nessun rifiuto registrato</div>') + '</div><div><div class="evp-nota"><b>Ultimi non approvati</b></div><div class="evp-tw"><table><tr><th>Quando</th><th>Macchina</th><th>Articolo</th><th class="l">Motivo</th></tr>' +
+        (rif.slice(-12).reverse().map(function (r) { return "<tr><td>" + E(r.w) + "</td><td>" + E(r.m) + "</td><td>" + E(r.art || "–") + '</td><td class="l">' + E(r.mot) + "</td></tr>"; }).join("") || '<tr><td colspan="4">Nessun rifiuto registrato</td></tr>') + "</table></div></div></div></div>";
+    }
+    var ult = ev.slice().reverse().slice(0, 150);
+    h += '<div class="evp-card" style="--ec:#fff"><h3>Dettaglio eventi</h3><div class="evp-nota">Ultimi ' + num(ult.length) + " su " + num(ev.length) + " · " + nota + '</div><div class="evp-tw"><table><tr><th>Inizio</th><th>Macchina</th><th>Evento</th><th>Operatore</th><th>Durata</th><th>Fine</th><th>Turno</th><th class="l">Note</th></tr>' +
+      ult.map(function (x) { return "<tr><td>" + fdt(x.s) + "</td><td><b>" + E(x.m) + '</b></td><td><span class="evp-tag" style="--ec:' + col(x.ev) + '">' + E(nome(x.ev)) + "</span></td><td>" + E(x.op || "–") + "</td><td>" + fdur(x.dur) + "</td><td>" + (x.aperto ? "<b>in corso</b>" : fdt(x.e)) + "</td><td>" + E(x.t || "–") + '</td><td class="l" title="' + E(x.n) + '">' + E(x.n.length > 70 ? x.n.slice(0, 70) + "…" : x.n) + "</td></tr>"; }).join("") + "</table></div></div>";
+    body.innerHTML = h; body.scrollTop = prev;
+  }
+
+  window.apriEventi = function () {
+    posiziona(); $("ev-panel").classList.add("aperto");
+    if (!caricato) $("evp-body").innerHTML = '<div class="evp-vuoto">Caricamento…</div>'; else render();
+    carica(); clearInterval(timer); timer = setInterval(carica, 30000);
+  };
+  window.chiudiEventi = function () { $("ev-panel").classList.remove("aperto"); clearInterval(timer); timer = null; };
+  window.evpPer = function (p) { F.per = p; salva(); render(); };
+  window.evpTurno = function (t) { F.turno = t; salva(); render(); };
+  window.evpTutte = function (on) { F.caus = on ? Object.keys(EV.cnt || {}) : []; salva(); render(); };
+  $("ev-panel").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-c],[data-m]"); if (!b) return;
+    if (b.dataset.c) { var i = F.caus.indexOf(b.dataset.c); if (i >= 0) F.caus.splice(i, 1); else F.caus.push(b.dataset.c); }
+    else { if (F.macOff[b.dataset.m]) delete F.macOff[b.dataset.m]; else F.macOff[b.dataset.m] = 1; }
+    salva(); render();
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && $("ev-panel").classList.contains("aperto")) chiudiEventi(); });
+  window.addEventListener("resize", function () { if ($("ev-panel").classList.contains("aperto")) posiziona(); });
+})();
+</script>

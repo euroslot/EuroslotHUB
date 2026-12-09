@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <?!= include('Stili') ?>
+</head>
+<body class="pagina">
+  <?!= include('Simboli') ?>
+  <div class="hub-wrap">
+    <?!= nav ?>
+    <div class="logo-container" style="margin-top: 14px;"><svg class="logo-euroslot" role="img" aria-label="Euroslot"><use href="#logo-euroslot"/></svg></div>
+
+    <div class="hub-titolo"><svg class="ico" aria-hidden="true"><use href="#i-<?= iconaReparto ?>"/></svg><?= cfg.nome ?></div>
+    <div class="hub-sotto"><?= cfg.descrizione ?></div>
+
+    <? if (!configurato) { ?>
+      <div class="hub-avviso">
+        Il reparto non è ancora configurato: inserire gli ID dei fogli in <b>Config.gs</b> (valori "INSERISCI…").
+        Le pagine saranno disponibili appena configurato.
+      </div>
+    <? } ?>
+
+    <div class="hub-grid">
+      <? pagine.forEach(function (p) { ?>
+        <? if (configurato) { ?>
+          <a class="hub-card" href="<?= p.url ?>" target="_top">
+            <svg class="ico-lg" aria-hidden="true"><use href="#i-<?= p.icona ?>"/></svg>
+            <span class="nome"><?= p.etichetta ?></span>
+            <span class="desc"><?= p.descrizione ?></span>
+          </a>
+        <? } else { ?>
+          <div class="hub-card" style="opacity: 0.5; cursor: not-allowed;">
+            <svg class="ico-lg" aria-hidden="true"><use href="#i-<?= p.icona ?>"/></svg>
+            <span class="nome"><?= p.etichetta ?></span>
+            <span class="desc"><?= p.descrizione ?></span>
+          </div>
+        <? } ?>
+      <? }); ?>
+    </div>
+  </div>
+</body>
+</html>

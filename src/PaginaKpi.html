@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <?!= include('Stili') ?>
+  <style>
+:root{color-scheme:dark;--bg:#070912;--surface:#0f1322;--line:#222844;--t1:#f2f4fa;--t2:#b9bfd6;--t3:#7f87a6;--s1:#3CB4A5;--s2:#5a8fd6;--rosso:#F84F38;--oee:#2F76B8;--giallo:#E59632;--grigio:#474c5c;--seq:#3CB4A5;--brand:#14a39a;--good:#3fd08f;--bad:#F84F38;--warn:#e0a030;--grid:#1a2038}
+.kpi-app{font-family:"Montserrat",sans-serif;color:var(--t1);font-size:14px;line-height:1.45}
+button,select,input{font:inherit;color:var(--t1)}
+.kpi-app .sig{display:none}
+button,select,input{font:inherit;color:var(--t1)}
+.btn{background:#0f1322cc;backdrop-filter:blur(4px);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--t3)}.btn.pri{background:var(--brand);border-color:var(--brand);color:#04110f;font-weight:600}.btn.pri:disabled{opacity:.45;cursor:default}
+.btn.dng{color:var(--bad)}
+main{padding:0;margin:0}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.filters label{font-size:12px;color:var(--t2);display:flex;flex-direction:column;gap:2px}
+.filters input,.filters select{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.cdls{display:flex;align-items:flex-start;gap:12px;margin:-4px 0 14px;flex-wrap:wrap}.cl-l{font-size:12px;color:var(--t2);padding-top:6px}.cdls .chips{flex-wrap:wrap}.chip.cd{min-width:48px;text-align:center;font-weight:600}.chip.cd:not(.on){text-decoration:line-through;opacity:.55}.chip.ac{border-style:dashed;color:var(--t2)}.chips{display:flex;gap:4px}.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 11px;cursor:pointer;font-size:12px}.chip.on{background:var(--brand);color:#04110f;border-color:var(--brand)}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tab{text-transform:uppercase;letter-spacing:.5px;font-size:12px;font-weight:600;padding:11px 18px;cursor:pointer;border-bottom:2px solid transparent;color:var(--t2)}.tab.on{border-color:var(--brand);color:var(--t1);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi .l{font-size:12px;color:var(--t2)}.kpi .v{color:var(--s1);font-size:26px;font-weight:700;margin:2px 0;letter-spacing:-.5px}.kpi .d{font-size:12px;color:var(--t3)}
+.up{color:var(--good)}.down{color:var(--bad)}
+.grid{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}.grid>*{flex:1 1 460px;min-width:0}.grid>[style*="grid-column"]{flex-basis:100%}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.card h3{margin:0 0 2px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;font-weight:700}.card .note{font-size:12px;color:var(--t3);margin-bottom:8px}
+.row{display:flex;align-items:center;gap:8px}.card .row.hd{justify-content:space-between}
+svg path,svg circle{pointer-events:none}svg text{fill:var(--t2);font-size:11px}svg .g{stroke:var(--grid)}
+.hb{display:grid;grid-template-columns:minmax(120px,38%) 1fr 70px;gap:8px;align-items:center;padding:3px 0;font-size:13px}
+.hb .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hb .bar{height:12px;background:var(--grid);border-radius:0 4px 4px 0;position:relative}
+.hb .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--seq);border-radius:0 4px 4px 0}.hb .x{text-align:right;color:var(--t2);font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--t2);font-weight:600;font-size:12px;position:sticky;top:0;background:var(--surface)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}tr.cl:hover{background:var(--grid);cursor:pointer}
+.tw{overflow:auto;max-height:620px}table.calt{width:100%}.calt th,.calt td{padding:6px 14px;text-align:left}.badge{font-size:11px;border-radius:99px;padding:1px 8px}.b-ok{background:#12372b;color:#5fe0a3}.b-an{background:#41181c;color:#ff9a9a}.b-new{background:#14284a;color:#8ab8ff}.b-mod{background:#3d3112;color:#f2c862}
+.pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding-top:10px;font-size:13px;color:var(--t2)}
+#tip{position:fixed;pointer-events:none;background:#f2f4fa;color:#0b0d18;padding:6px 9px;border-radius:6px;font-size:12px;z-index:100;display:none;max-width:280px;white-space:pre-line}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--t1);padding:0;width:min(900px,96vw);max-height:92vh}
+dialog::backdrop{background:#000b}
+.dh{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;position:sticky;top:0;background:var(--surface);z-index:2}
+.db{padding:14px 18px;overflow:auto;max-height:calc(92vh - 130px)}.df{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;position:sticky;bottom:0;background:var(--surface)}
+fieldset{border:1px solid var(--line);border-radius:10px;margin:0 0 12px;padding:8px 12px 12px}legend{font-size:12px;color:var(--t2);padding:0 6px}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.fg label{font-size:12px;color:var(--t2);display:flex;flex-direction:column;gap:2px}.fg input,.fg select{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 8px;width:100%}
+.fg .ro input{opacity:.85}fieldset:disabled input,fieldset:disabled select{opacity:1;color:var(--t1);-webkit-text-fill-color:var(--t1)}
+.fer{display:grid;grid-template-columns:1fr 100px;gap:8px;margin-bottom:6px}
+.fer input{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 8px;width:100%}
+.empty{padding:50px;text-align:center;color:var(--t3)}
+.ur{display:grid;grid-template-columns:54px 1fr 60px;gap:10px;align-items:center;padding:3px 0}.ur .n{font-size:13px}.ur .x{text-align:right;color:var(--t3);font-size:12px}.ub{display:flex;gap:2px;height:26px}.ub i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:600;color:#06101a;min-width:0;overflow:hidden;border-radius:3px}.ub i:last-child{color:#dfe3f5}.mini{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 6px;color:var(--t1)}.legend{display:flex;gap:14px;font-size:12px;color:var(--t2);margin-bottom:4px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+#loading{display:none;position:fixed;inset:0;z-index:9999;background:rgba(8,12,22,.84);backdrop-filter:blur(3px);align-items:center;justify-content:center;flex-direction:column;gap:16px;color:#E6EBF5;font-size:15px;letter-spacing:.3px}#loading.on{display:flex}.spin{width:52px;height:52px;border-radius:50%;border:4px solid rgba(255,255,255,.14);border-top-color:#3AB5A5;animation:spn .9s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}.cst{display:inline-block;background:#FFD60A;color:#1a1500;font-weight:800;font-size:12px;line-height:1;padding:2px 5px;border-radius:5px;margin-right:6px;cursor:help}#fbar{margin:0 0 12px;padding:0}#fbar .filters{margin-bottom:8px}#fbar .cdls{margin:0 0 6px}#fbar .tabs{margin-bottom:0}.hl{padding-top:14px!important;padding-bottom:14px!important}tr.pr:hover td{background:#14284a55}tr.pr.sel td{background:#14284a}
+.sub{color:var(--t2);font-size:12px}
+.kpi-app{margin-top:10px;font-size:14px;line-height:1.45}.kpi-app .filters{margin-top:6px}
+#kpiTop{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 12px}#kpiTop .sp{flex:1}
+.kpi-app .btn{font-family:inherit}
+  
+/* ===== Restyling: squadrato e iconico ===== */
+.kpi-app .kpi,.kpi-app .card,.kpi-app .btn,.kpi-app .chip,.kpi-app .badge,.kpi-app .filters input,.kpi-app .filters select,.kpi-app .tab,.kpi-app dialog,dialog,.fg input,.fer input,.cst,.hb .bar,.hb .bar i,.ub,.ub i,.zbtn,.kpi-app .pager .btn{border-radius:2px!important}
+.kpi-app .chip{text-transform:uppercase;letter-spacing:.5px;font-weight:700;font-size:11px;padding:6px 11px}
+.kpi-app .kpis{gap:10px}
+.kpi-app .kpi{position:relative;border:1px solid var(--line);border-top:3px solid var(--tone,#3CB4A5);padding:13px 15px 11px;background:linear-gradient(180deg,#151b30 0%,#0f1322 100%)}
+.kpi-app .kpi .l{text-transform:uppercase;letter-spacing:.7px;font-size:10.5px;font-weight:700;color:var(--t2);padding-right:30px}
+.kpi-app .kpi .v{color:var(--tone,#3CB4A5);font-size:30px;font-weight:800;letter-spacing:-.5px}
+.kpi-app .kpi .ic{position:absolute;top:11px;right:11px;width:22px;height:22px;fill:none;stroke:var(--tone,#3CB4A5);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.95}
+.kpi-app .kpi[data-tone=blu]{--tone:#2F76B8}.kpi-app .kpi[data-tone=rosso]{--tone:#F84F38}.kpi-app .kpi[data-tone=giallo]{--tone:#E59632}.kpi-app .kpi[data-tone=grigio]{--tone:#7d8497}.kpi-app .kpi[data-tone=ambra]{--tone:#FFD60A}.kpi-app .kpi[data-tone=viola]{--tone:#8B5CF6}
+.kpi-app .card{border:1px solid var(--line);border-top:2px solid #28367F;background:#0f1322;padding:16px 18px}
+.kpi-app .card h3{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.9px;margin-bottom:4px}
+.kpi-app .card h3::before{content:"";width:10px;height:10px;background:#3CB4A5;flex:none}
+.kpi-app label.cf{font-size:12px;color:var(--t2);display:flex;gap:6px;align-items:center;white-space:nowrap}.kpi-app label.cf select,.kpi-app label.cf input{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:var(--t1);font:inherit}
+.kpi-app .card h3.sqw::before{background:#fff}
+.kpi-app .sk{display:grid;gap:3px}.kpi-app .skr,.kpi-app .skh{display:grid;grid-template-columns:78px minmax(0,1fr) 150px 42px 56px;gap:10px;align-items:center;font-size:12.5px}.kpi-app .skh{white-space:nowrap;font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin:2px 0 4px}.kpi-app .skr{padding:3px 0;border-top:1px solid #1a2038}.kpi-app .skr .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kpi-app .skb{display:flex;height:14px;background:#141a2e}.kpi-app .skb i{display:block;height:100%}.kpi-app .skr .x,.kpi-app .skr .x2,.kpi-app .skr .x3{text-align:right;white-space:nowrap}.kpi-app .skh .x,.kpi-app .skh .x2,.kpi-app .skh .x3{text-align:right}
+.kpi-app table tr.gr td{background:#1a2038!important;border-top:1px solid var(--line)}.kpi-app table tr.gc td{color:var(--t2);font-size:12px}
+.kpi-app .card{border-top-width:3px}.kpi-app .card:has(h3:not([class])){border-top-color:#3CB4A5}.kpi-app .card:has(h3.sqw){border-top-color:#fff}.kpi-app .card:has(h3.sqb){border-top-color:var(--oee)}.kpi-app .card:has(h3.sqr){border-top-color:var(--rosso)}.kpi-app .card:has(h3.sqg){border-top-color:#FFD60A}.kpi-app .card h3.sqg::before{background:#FFD60A}.kpi-app .card h3.sqb::before{background:var(--oee)}.kpi-app .card h3.sqr::before{background:var(--rosso)}
+.kpi-app .tabs{gap:0;border-bottom:2px solid #007878;margin-bottom:16px}
+.kpi-app .tab{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-bottom:none;margin-right:-1px;background:#0b0f1d;padding:10px 18px;color:var(--t2)}
+.kpi-app .tab:hover{background:#141a2e;color:var(--t1)}
+.kpi-app .tab.on{background:#007878;border-color:#3CB4A5;color:#fff}
+.kpi-app .tab .ico{width:16px;height:16px}
+.kpi-app th{text-transform:uppercase;letter-spacing:.5px;font-size:10.5px;border-bottom:2px solid #007878}
+.kpi-app tr:hover td{background:#141a2e}
+.kpi-app .btn{text-transform:uppercase;letter-spacing:.5px;font-size:12px;font-weight:700;background:#161c2a;border-color:#5A5A5A}
+.kpi-app .btn:hover{border-color:#3CB4A5;background:#1f273a}
+.kpi-app .filters input,.kpi-app .filters select{background:#0b0f1d}
+/* Schede grafici: ridotte, si ingrandiscono con un clic */
+.kpi-app .zgrid{align-items:stretch}
+.kpi-app .zgrid>.zm{flex:1 1 300px}.kpi-app .zgrid>.zm.larga{flex:2 1 520px}
+.zm{position:relative;cursor:zoom-in;transition:border-color .15s,background .15s}
+.zm:hover{border-color:#3CB4A5;background:#121830}
+.zm .zb{max-height:210px;overflow:hidden;position:relative}
+.zm .zb::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(transparent,#0f1322);pointer-events:none}
+.zm:hover .zb::after{background:linear-gradient(transparent,#121830)}
+.zm .zb svg{max-height:200px}
+.zm .zb .note{display:none}
+.zbtn{position:absolute;top:12px;right:12px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:#0b0f1d;color:var(--t2)}
+.zm:hover .zbtn{border-color:#3CB4A5;color:#3CB4A5}
+.zbtn .ico{width:14px;height:14px}
+dialog{margin:auto}.dh .sp{flex:1}
+#dlgZ{width:min(1500px,96vw)}
+#dlgZ .db{max-height:calc(92vh - 70px)}
+#dlgZ .zbig .note{display:block}
+
+/* ===== Compattazione ===== */
+.kpi-app{margin-top:0}
+#kpiTop{margin:2px 0 8px;gap:12px}
+#kpiTop .logo-euroslot{height:46px;width:calc(46px*2.246)}
+#kpiTop .hub-titolo{font-size:19px!important;letter-spacing:.8px;line-height:1.1}
+#kpiTop .sub{font-size:11px;margin-top:2px}
+.kpi-app .filters{margin:0 0 8px;gap:8px}
+.kpi-app .filters label{font-size:10.5px;gap:1px}
+.kpi-app .filters input,.kpi-app .filters select{padding:5px 8px}
+.kpi-app .cdls{margin:0 0 8px;gap:8px}
+.kpi-app .cdls .cl-l{padding-top:5px;font-size:11px}
+.kpi-app .chip{padding:5px 10px}
+.kpi-app .tabs{margin-bottom:10px}
+.kpi-app .tab{padding:8px 16px}
+.kpi-app .kpis{margin-bottom:10px}
+.kpi-app .kpi{padding:10px 13px 9px}
+.kpi-app .kpi .l{font-size:10px;padding-right:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-app .kpi .v{font-size:26px;margin:1px 0 0}
+.kpi-app .kpi .d,.kpi-app .kpi>div:last-child:not(.l):not(.v){font-size:11px}
+.kpi-app .kpi .ic{top:9px;right:10px;width:20px;height:20px}
+.kpi-app .card{padding:12px 15px}
+.kpi-app .grid{gap:10px;margin-bottom:10px}
+
+/* ===== Colori: rosso = scarti e fermi, arancione = target, giallo = cambio stampo e setup, grigio scuro = non dichiarate ===== */
+#v-fermi .hb .bar i{background:var(--rosso)}
+.kpi-app .kpi[data-tone=bianco]{--tone:#fff}.kpi-app .kpi[data-tone=bianco] .v{color:#fff}
+.ub i[data-tip*="Non dichiarate"]{color:#d5d9e6}
+.kpi-app .kpi[data-tone=grigio] .v{color:#9aa1b4}
+/* ===== Tabelle uniformi: testo centrato ===== */
+.kpi-app table{width:100%;border-collapse:collapse}
+.kpi-app th,.kpi-app td{text-align:center!important;padding:8px 12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi-app td{font-size:13px}
+.kpi-app th{font-size:10.5px;color:var(--t2)}
+.kpi-app table tr:nth-child(even) td{background:rgba(255,255,255,.025)}
+.kpi-app table tr:hover td{background:#141a2e}
+.kpi-app table tr.tot td{font-weight:800;color:var(--t1);border-top:2px solid #3CB4A5;background:#121830}
+.kpi-app .hb{margin:0 auto}
+/* Lamierino decorativo */
+.kpi-app{position:relative}
+#lamierino{position:absolute;right:64px;top:46px;height:150px;width:auto;pointer-events:none;opacity:.92;z-index:0}
+@media (max-width:1650px){#lamierino{display:none}}
+
+/* Tabelle nelle schede strette: niente sbordamenti */
+.kpi-app .grid>.card{overflow:hidden}
+.kpi-app .grid .card table th,.kpi-app .grid .card table td{padding:8px 7px}
+.kpi-app .grid .card table th{white-space:normal;line-height:1.25}
+.kpi-app .grid .card table td{font-size:12.5px}
+/* Lamierino: sempre visibile, i filtri lasciano lo spazio */
+@media (max-width:1650px){#lamierino{display:block!important}}
+@media (max-width:1100px){#lamierino{display:none!important}}
+.kpi-app .filters,.kpi-app .cdls{padding-right:170px}
+#lamierino{height:128px;top:42px;right:56px}
+</style>
+</head>
+<body class="pagina">
+  <?!= include('Simboli') ?>
+  <div id="loading"><div class="spin"></div><div id="loadMsg">Caricamento dati…</div></div>
+  <div class="kpi-app">
+    <img id="lamierino" alt="" src="data:image/png;base64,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">
+    <?!= nav ?>
+    <div id="kpiTop">
+      <svg class="logo-euroslot" role="img" aria-label="Euroslot"><use href="#logo-euroslot"/></svg>
+      <div>
+        <div class="hub-titolo" style="margin:0;font-size:22px"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg>Produzione e KPI &middot; <?= cfg.nome ?></div>
+        <div class="sub" id="fileinfo">—</div>
+      </div>
+      <div class="sp"></div>
+    </div>
+    <div id="fbar"><div class="filters">
+      <div class="chips" id="presets"></div>
+      <label>Dal<input type="date" id="fFrom"></label>
+      <label>Al<input type="date" id="fTo"></label>
+      <label>Turno<select id="fTurno"></select></label>
+      <label>Cliente<select id="fCli"></select></label>
+      <button class="btn" id="bReset" style="align-self:flex-end">Azzera filtri</button>
+    </div>
+    <div class="cdls"><span class="cl-l">Centro di lavoro</span><div class="chips" id="cdls"></div></div>
+    <div class="tabs" id="tabs"></div></div>
+    <main>
+      <section id="v-over"></section>
+      <section id="v-fermi" hidden></section>
+      <section id="v-mac" hidden></section>
+      <section id="v-prj" hidden></section>
+      <section id="v-cic" hidden></section>
+      <section id="v-dati" hidden></section>
+    </main>
+  </div>
+  <dialog id="dlg"><form method="dialog" id="frm"></form></dialog>
+  <dialog id="dlgZ"></dialog>
+  <div id="tip"></div>
+  <script>
+    const REPARTO = <?!= repartoJson ?>;
+  </script>
+  <script>
+"use strict";
+const $=s=>document.querySelector(s);
+const fmt=(n,d=0)=>n==null||isNaN(n)?'–':n.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:'always'});
+const pct=(n,d=1)=>n==null||isNaN(n)?'–':fmt(n*100,d)+'%';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const NC=43, TEXTCOLS=new Set(['CodReparto','NroTurno','CodCDL','Cliente','CodRisorsa','CodArticolo','Check Colpi']);
+let H=[],I={},ROWS=[],baseBuf=null,fileName='',fileHandle=null,dirty=0,uid=0;
+const ser2ms=s=>Math.round((Math.floor(s)-25569)*86400000), ms2ser=ms=>ms/86400000+25569;
+let XLSCAL=null;
+const parseDay=v=>{if(v==null||v==='')return null;if(typeof v==='number')return ser2ms(v);
+  let m=String(v).trim().match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/);if(m){const y=+m[3]<100?2000+ +m[3]:+m[3];return Date.UTC(y,+m[2]-1,+m[1])}
+  m=String(v).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);return m?Date.UTC(+m[1],+m[2]-1,+m[3]):null};
+const num=v=>{if(v==null||v==='')return undefined;const n=typeof v==='number'?v:parseFloat(String(v).replace(',','.'));return isNaN(n)?undefined:n};
+function parseCalRows(rows){
+  const out=new Map();
+  for(const v of rows){const day=parseDay(v[0]);if(day==null)continue;
+    const o={},b=v[1]==null?'':String(v[1]).trim().toUpperCase();
+    if(b==='SI')o.lav=true;else if(b==='NO')o.lav=false;
+    const tn=num(v[2]);if(tn!==undefined)o.turni=Math.max(0,Math.min(3,Math.round(tn)));
+    const oh=num(v[3]);if(oh!==undefined&&oh>0)o.ore=oh;
+    out.set(day,o)}
+  return out}
+let LASTLOAD=null,AUTO=true;
+let DATAUPD=null;
+const showLoad=m=>{const e=document.getElementById('loading');if(e){document.getElementById('loadMsg').textContent=m||'Caricamento dati…';e.classList.add('on')}},hideLoad=()=>{const e=document.getElementById('loading');if(e)e.classList.remove('on')};
+let LASTERR='';
+async function readJson(){
+  const o=await new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(new Error(e&&e.message||String(e)))).getKpiDati(REPARTO));
+  if(!o||!o.ok)throw new Error((o&&o.errore)||'risposta non valida');return o}
+async function loadJson(o,keep,src){
+  const known=keep?new Set(uniq('CodCDL')):null,pm=keep&&ROWS.length?maxDate():0;
+  const db=o.database||[];if(db.length<2)throw new Error('foglio Database vuoto');
+  H=db[0].map(x=>String(x??''));I={};H.forEach((h,i)=>I[h]=i);
+  const di=I.DataOraInizio;
+  ROWS=db.slice(1).filter(r=>r.some(x=>x!==''&&x!=null)).map(r=>{const v=new Array(NC).fill(null);
+    for(let i=0;i<NC;i++){let x=r[i];if(x===''||x===undefined)x=null;if(x!==null&&(TEXTCOLS.has(H[i])||/^Fermo\d+$/.test(H[i])))x=String(x);v[i]=x}
+    if(typeof v[di]==='string'){const d=parseDay(v[di]);v[di]=d==null?null:ms2ser(d)}
+    return {id:++uid,v,st:''}}).filter(r=>r.v[di]!=null);
+  XLSCAL=o.calendario&&o.calendario.length?parseCalRows(o.calendario):null;
+  parseProg(o.progetti);
+  baseBuf=null;fileName=src||'Google Sheets';fileHandle=null;dirty=0;LASTLOAD=new Date();DATAUPD=o.updated?new Date(o.updated):null;
+  if(keep){for(const c of uniq('CodCDL'))if(!known.has(c))F.cdls.add(c);if(F.p)preset(F.p);else if(pm&&F.to>=pm){F.to=maxDate();syncF()}}else initFilters();
+  render();updFile()}
+async function refreshAuto(keep){
+  showLoad(keep?'Aggiornamento dati…':'Caricamento dati…');
+  try{const o=await readJson();await loadJson(o,keep,'Foglio PRODUZIONE');LASTERR='';hideLoad();return true}
+  catch(e){LASTERR=String(e.message||e);hideLoad();$('#fileinfo').textContent='Errore lettura dati: '+LASTERR;$('#v-over').innerHTML='<div class="card"><div class="empty">'+esc(LASTERR)+'</div></div>';return false}}
+function updFile(){
+  $('#fileinfo').textContent=`${fileName} · ${fmt(ROWS.length)} righe`+(LASTLOAD?` · letto alle ${LASTLOAD.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}`:'')+(DATAUPD?` · ultimo dato caricato il ${DATAUPD.toLocaleString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}`:'');
+}
+function toast(m){const t=$('#tip');t.style.display='block';t.style.left='50%';t.style.top='70px';t.style.transform='translateX(-50%)';t.textContent=m;setTimeout(()=>{t.style.display='none';t.style.transform=''},2600)}
+// ---------- Filters ----------
+const MS=86400000;
+let ONLY1=true;let F={from:null,to:null,turno:'',cdls:new Set(),cli:''},TAB='over',GRAN='g',PAGE=0,QS='';
+const uniq=c=>[...new Set(ROWS.map(r=>r.v[I[c]]).filter(x=>x!=null&&x!==''))].sort();
+function dstr(ms){return new Date(ms).toISOString().slice(0,10)}
+function maxDate(){return Math.max(...ROWS.map(r=>ser2ms(r.v[I.DataOraInizio])))}
+function minDate(){return Math.min(...ROWS.map(r=>ser2ms(r.v[I.DataOraInizio])))}
+function initFilters(){
+  const opt=(a,all)=>`<option value="">${all}</option>`+a.map(x=>`<option>${esc(x)}</option>`).join('');
+  $('#fTurno').innerHTML=opt(uniq('NroTurno'),'Tutti');F.cdls=new Set(uniq('CodCDL'));$('#fCli').innerHTML=opt(uniq('Cliente'),'Tutti');
+  $('#presets').innerHTML=[['d','Ultimo giorno'],['7','7 gg'],['30','30 gg'],['m','Mese'],['y','Anno'],['all','Tutto']].map(([k,l])=>`<span class="chip" data-p="${k}">${l}</span>`).join('');
+  preset('d');
+}
+function preset(k){
+  const mx=maxDate(),d=new Date(mx);let from;
+  if(k==='d')from=mx;else if(k==='7')from=mx-6*MS;else if(k==='30')from=mx-29*MS;else if(k==='m')from=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1);else if(k==='y')from=Date.UTC(d.getUTCFullYear(),0,1);else from=minDate();
+  F.from=from;F.to=mx;F.p=k;syncF();
+}
+function syncF(){$('#fFrom').value=dstr(F.from);$('#fTo').value=dstr(F.to);$('#fTurno').value=F.turno;$('#fCli').value=F.cli;
+  document.querySelectorAll('.chip[data-p]').forEach(c=>c.classList.toggle('on',c.dataset.p===F.p));
+  const all=uniq('CodCDL');$('#cdls').innerHTML=`<span class="chip ac" data-c="*all">Tutti</span><span class="chip ac" data-c="*none">Nessuno</span>`+all.map(c=>`<span class="chip cd ${F.cdls.has(c)?'on':''}" data-c="${esc(c)}" title="${F.cdls.has(c)?'Clicca per deselezionare':'Clicca per selezionare'}">${esc(c)}</span>`).join('')}
+function match(r,from,to){
+  const t=ser2ms(r.v[I.DataOraInizio]);
+  return t>=from&&t<=to&&(!F.turno||String(r.v[I.NroTurno])===F.turno)&&F.cdls.has(r.v[I.CodCDL])&&(!F.cli||r.v[I.Cliente]===F.cli);
+}
+// KPI: solo righe con Riga = 1 (le altre righe sono articoli aggiuntivi sullo stesso stampo)
+function dedupe(rows){return rows.filter(r=>+r.v[I.Riga]===1)}
+function sel(from=F.from,to=F.to){return dedupe(ROWS.filter(r=>match(r,from,to)))}
+function agg(rows){
+  const a={tq:0,n:rows.length,prod:0,conf:0,nc:0,ore:0,fermo:0,nd:0,tgt:0,prodT:0,anom:0};
+  for(const r of rows){const v=r.v,g=n=>+v[I[n]]||0;
+    a.prod+=g('QtaProdotta');a.conf+=g('QtaConforme');a.nc+=g('QtaNonConforme');a.ore+=g('OreMacchina');a.fermo+=g('TotFermo');a.nd+=Math.max(0,g('Ore Non Dichiarate'));
+    a.tq+=g('Target Colpi Ora')*g('OreMacchina');const t=g('Velocita Ideale Colpi Minuto')*60;if(t>0&&g('OreMacchina')>0){a.tgt+=t*g('OreMacchina');a.prodT+=g('QtaProdotta')}
+    if(v[I['Check Colpi']]==='ANOMALIA')a.anom++}
+  const tot=a.ore+a.fermo+a.nd;
+  a.disp=tot>0?a.ore/tot:null;a.perf=a.tgt>0?a.prodT/a.tgt:null;a.qual=a.prod>0?a.conf/a.prod:null;
+  a.oee=a.disp!=null&&a.perf!=null&&a.qual!=null?a.disp*a.perf*a.qual:null;a.scarto=a.prod>0?a.nc/a.prod:null;a.vsT=a.tq>0?a.prod/a.tq:null;return a}
+// ---------- Tooltip ----------
+document.addEventListener('mousemove',e=>{const t=e.target.closest('[data-tip]'),tp=$('#tip');
+  if(t){tp.style.display='block';tp.textContent=t.dataset.tip;tp.style.transform='';const x=Math.min(e.clientX+14,innerWidth-tp.offsetWidth-8);tp.style.left=x+'px';tp.style.top=(e.clientY+14)+'px'}
+  else if(!tp.dataset.keep)tp.style.display='none'});
+// ---------- Charts ----------
+function niceMax(v){if(v<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(v))),m=v/p;return(m<=1?1:m<=2?2:m<=5?5:10)*p}
+function chart(data,{kind='bar',color='var(--s1)',f=v=>fmt(v),min0=true,h=240,ymax,full=false,vf=null,w=640}){
+  if(!data.length)return '<div class="empty">Nessun dato nel periodo</div>';
+  const W=w,rot=full&&(W-62)/data.length<36,P={l:52,r:10,t:full&&kind!=='bar'?(rot?34:22):10,b:rot?42:26},iw=W-P.l-P.r,ih=h-P.t-P.b;
+  const vals=data.flatMap(d=>[d.v,d.v2]).filter(v=>v!=null);let mx=ymax??niceMax(Math.max(...vals)*1.05),mn=0;
+  if(!min0){mn=Math.min(...vals);mx=Math.max(...vals);const pad=(mx-mn||1)*.15;mn=Math.max(0,mn-pad);mx=mx+pad}
+  const y=v=>P.t+ih-(v-mn)/(mx-mn)*ih, st=iw/data.length;
+  let s=`<svg viewBox="0 0 ${W} ${h}" width="100%" role="img">`;
+  for(let i=0;i<=4;i++){const v=mn+(mx-mn)*i/4,yy=y(v);s+=`<line class="g" x1="${P.l}" x2="${W-P.r}" y1="${yy}" y2="${yy}"/><text x="${P.l-6}" y="${yy+4}" text-anchor="end">${f(v)}</text>`}
+  const every=full?1:Math.ceil(data.length/9);
+  data.forEach((d,i)=>{const x=P.l+st*i;if(i%every===0)s+=rot?`<text transform="translate(${x+st/2+4},${h-P.b+8}) rotate(-90)" text-anchor="end" font-size="10">${esc(d.l)}</text>`:`<text x="${x+st/2}" y="${h-8}" text-anchor="middle">${esc(d.l)}</text>`});
+  if(kind==='bar'){const bw=Math.max(2,Math.min(28,st-2));
+    data.forEach((d,i)=>{if(d.v==null)return;const x=P.l+st*i+(st-bw)/2,yy=y(d.v),hh=Math.max(0,P.t+ih-yy);
+      s+=`<path d="M${x},${P.t+ih} V${yy+0} Q${x},${yy} ${x+0},${yy} H${x+bw-0} Q${x+bw},${yy} ${x+bw},${yy+0} V${P.t+ih}Z" fill="${full&&d.v2!=null?(d.v>=d.v2?'var(--good)':'var(--rosso)'):color}"/>`;
+      s+=`<rect x="${P.l+st*i}" y="${P.t}" width="${st}" height="${ih}" fill="transparent" data-tip="${esc(d.l+'\n'+d.t)}"/>`})}
+  if(kind==='bar'&&data.some(d=>d.v2!=null)){let p='',first=true;data.forEach((d,i)=>{if(d.v2==null){first=true;return}const x=P.l+st*i+st/2;p+=(first?'M':'L')+x+','+y(d.v2);first=false});
+    s+=`<path d="${p}" fill="none" stroke="var(--giallo)" stroke-width="2" stroke-linejoin="round"/>`;
+    if(full||data.length<=45)data.forEach((d,i)=>{if(d.v2==null)return;s+=`<circle cx="${P.l+st*i+st/2}" cy="${y(d.v2)}" r="3.5" fill="var(--giallo)" stroke="var(--surface)" stroke-width="2"/>`})}
+  if(kind!=='bar'){let p='',first=true;data.forEach((d,i)=>{if(d.v==null){first=true;return}const x=P.l+st*i+st/2;p+=(first?'M':'L')+x+','+y(d.v);first=false});
+    s+=`<path d="${p}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>`;
+    data.forEach((d,i)=>{if(d.v==null)return;const x=P.l+st*i+st/2;if(full||data.length<=45)s+=`<circle cx="${x}" cy="${y(d.v)}" r="3.5" fill="${color}" stroke="var(--surface)" stroke-width="2"/>`;
+      if(full&&vf)s+=`<text ${rot?`transform="translate(${x+4},${y(d.v)-8}) rotate(-90)"`:`x="${x}" y="${y(d.v)-9}" text-anchor="middle"`} font-size="10" font-weight="600" style="fill:var(--t1);stroke:var(--surface);stroke-width:3px;paint-order:stroke;pointer-events:none">${vf(d.v)}</text>`;
+      s+=`<rect x="${P.l+st*i}" y="${P.t}" width="${st}" height="${ih}" fill="transparent" data-tip="${esc(d.l+'\n'+d.t)}"/>`})}
+  return s+'</svg>';
+}
+function hbars(items,{f=v=>fmt(v),color}={}){
+  if(!items.length)return '<div class="empty">Nessun dato</div>';const mx=Math.max(...items.map(i=>i.v))||1;
+  return items.map(i=>`<div class="hb" data-tip="${esc(i.tip||i.n+': '+f(i.v))}"><span class="n">${esc(i.n)}</span><span class="bar"><i style="width:${i.v/mx*100}%;${color?'background:'+color:''}"></i></span><span class="x">${f(i.v)}</span></div>`).join('')}
+// ---------- Views ----------
+const MON=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+function bucket(ms,g){const d=new Date(ms);if(g==='g')return[ms,`${d.getUTCDate()}/${d.getUTCMonth()+1}`];
+  if(g==='s'){const day=(d.getUTCDay()+6)%7,s=ms-day*MS,sd=new Date(s);return[s,`${sd.getUTCDate()}/${sd.getUTCMonth()+1}`]}
+  const m=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1);return[m,MON[d.getUTCMonth()]+' '+String(d.getUTCFullYear()).slice(2)]}
+function series(rows,fr=F.from,to=F.to){
+  const days=(to-fr)/MS+1;const g=GRAN==='auto'?(days<=45?'g':days<=200?'s':'m'):GRAN;
+  const m=new Map();for(const r of rows){const [k,l]=bucket(ser2ms(r.v[I.DataOraInizio]),g);if(!m.has(k))m.set(k,{l,rows:[]});m.get(k).rows.push(r)}
+  return {g,pts:[...m.entries()].sort((a,b)=>a[0]-b[0]).map(([k,o])=>({l:o.l,a:agg(o.rows),k}))}}
+function delta(cur,prev,inv=false,isPct=false){
+  if(prev==null||cur==null||prev===0&&!isPct)return '<span class="d">vs periodo prec.: –</span>';
+  const dv=isPct?(cur-prev)*100:(cur-prev)/prev*100;const good=inv?dv<0:dv>0;
+  return `<span class="d">vs prec.: <b class="${Math.abs(dv)<.05?'':good?'up':'down'}">${dv>0?'▲':'▼'} ${fmt(Math.abs(dv),1)}${isPct?' pt':'%'}</b></span>`}
+function viewOver(rows){
+  const a=agg(rows),len=F.to-F.from+MS,prv=sel(F.from-len,F.from-MS),pa=agg(prv),CS=calcCST(),nCS=rows.filter(r=>CS.has(r)).length,pCS=prv.filter(r=>CS.has(r)).length;
+  const k=(l,v,d)=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div>${d}</div></div>`;
+  const mm=(()=>{const rng=(y,m)=>[Date.UTC(y,m,1),Date.UTC(y,m+1,0)];const d=new Date();let [f,t2]=rng(d.getFullYear(),d.getMonth());let r=sel(f,t2);
+    if(!r.length&&ROWS.length){const x=new Date(maxDate());[f,t2]=rng(x.getUTCFullYear(),x.getUTCMonth());r=sel(f,t2)}
+    return{f,t:t2,rows:r,name:new Date(f).toLocaleDateString('it-IT',{month:'long',year:'numeric',timeZone:'UTC'})}})();
+  const all=GRAN!=='g';
+  const srcRows=all?sel(minDate(),maxDate()):mm.rows,per=all?'tutto lo storico':'mese corrente ('+mm.name+')';
+  const {g,pts}=series(srcRows,all?minDate():mm.f,all?maxDate():mm.t);
+  const gl={g:'giornaliero',s:'settimanale',m:'mensile'}[g];
+  const bar=chart(pts.map(p=>({l:p.l,v:p.a.prod,v2:p.a.tq>0?p.a.tq:null,t:`Prodotto: ${fmt(p.a.prod)} pz\nTarget: ${fmt(p.a.tq)} pz (${pct(p.a.vsT,0)})\nConforme: ${fmt(p.a.conf)}\nScarto: ${pct(p.a.scarto)}\nOre macchina: ${fmt(p.a.ore,1)}`})),{f:v=>v>=1000?fmt(v/1000)+'k':fmt(v),full:true});
+  const scr=chart(pts.map(p=>({l:p.l,v:p.a.scarto!=null?p.a.scarto*100:null,t:`Scarto: ${pct(p.a.scarto,2)}\nNon conformi: ${fmt(p.a.nc)} su ${fmt(p.a.prod)} pz`})),{kind:'line',f:v=>fmt(v,1)+'%',min0:true,color:'var(--rosso)',full:true,vf:v=>fmt(v,2)+'%'});
+  const line=chart(pts.map(p=>({l:p.l,v:p.a.oee!=null?p.a.oee*100:null,t:`OEE: ${pct(p.a.oee)}\nDisponibilità: ${pct(p.a.disp)}\nPerformance: ${pct(p.a.perf)}\nQualità: ${pct(p.a.qual)}`})),{kind:'line',f:v=>fmt(v)+'%',min0:false,color:'var(--oee)',full:true,vf:v=>fmt(v,1)+'%'});
+  const byT=[1,2].map(t=>[t,agg(rows.filter(r=>String(r.v[I.NroTurno])===String(t)))]).filter(x=>x[1].n);
+  const cli=topBy(rows,'Cliente',10);
+  return `<div class="kpis">
+   ${k('Quantità prodotta',fmt(a.prod),delta(a.prod,pa.prod))}
+   ${k('Target pezzi',fmt(a.tq),`<span class="d">raggiunto: <b class="${a.vsT>=1?'up':'down'}">${pct(a.vsT)}</b></span>`)}
+   ${k('OEE',pct(a.oee),delta(a.oee,pa.oee,false,true))}
+   ${k('Disponibilità',pct(a.disp),delta(a.disp,pa.disp,false,true))}
+   ${k('Performance',pct(a.perf),delta(a.perf,pa.perf,false,true))}
+   ${k('Qualità',pct(a.qual),delta(a.qual,pa.qual,false,true))}
+   ${k('Scarto',pct(a.scarto,2),delta(a.scarto,pa.scarto,true,true))}
+   ${k('Ore macchina',fmt(a.ore,1),delta(a.ore,pa.ore))}
+   ${k('Ore di fermo',fmt(a.fermo,1),delta(a.fermo,pa.fermo,true))}
+   ${k('Ore non dichiarate',fmt(a.nd,1),delta(a.nd,pa.nd,true))}
+   ${k('Anomalie colpi',fmt(a.anom),`<span class="d">${fmt(a.n)} dichiarazioni</span>`)}
+   ${k('Cambio stampo','<span style="color:#FFD60A">⇄ '+fmt(nCS)+'</span>',delta(nCS,pCS,true))}
+  </div>
+  <div class="grid">
+   <div class="card"><div class="row hd"><h3 class="sqw">Quantità prodotta</h3><div class="chips" id="gran">${[['g','Giorno'],['s','Sett.'],['m','Mese']].map(([k,l])=>`<span class="chip ${GRAN===k?'on':''}" data-g="${k}">${l}</span>`).join('')}</div></div><div class="note">${per[0].toUpperCase()+per.slice(1)} · andamento ${gl}, pezzi · target = Target colpi/ora × ore macchina</div><div class="legend"><span><i style="background:var(--rosso)"></i>Sotto target</span><span><i style="background:var(--good)"></i>Target raggiunto o superato</span><span><i style="background:var(--giallo)"></i>Target</span></div>${bar}</div>
+   <div class="card"><h3 class="sqb">OEE</h3><div class="note">${per[0].toUpperCase()+per.slice(1)} · andamento ${gl} · Disponibilità × Performance × Qualità</div>${line}</div>
+   <div class="card"><h3 class="sqr">Scarti</h3><div class="note">${per[0].toUpperCase()+per.slice(1)} · andamento ${gl} · % pezzi non conformi sul prodotto</div>${scr}</div>
+   <div class="brk" style="flex:0 0 100%;height:0;margin-top:-28px"></div>
+   <div class="card" style="flex:1 1 420px"><h3 class="sqw">Confronto turni</h3><div class="note" title="Disponibilità = ore macchina ÷ (ore macchina + fermi + ore non dichiarate). Performance = velocità media colpi/min ÷ velocità ideale colpi/min (pesata sulle ore macchina). Qualità = conformi ÷ prodotti. Tutti i dati considerano solo le righe con Riga = 1.">Turno 1 vs 2 · periodo selezionato · ⓘ formule: passa il mouse</div>
+     <table style="font-size:12px"><tr><th>Turno</th><th class="n">Prodotto</th><th class="n">OEE</th><th class="n">Disp.</th><th class="n">Perf.</th><th class="n">Qual.</th><th class="n">Ore fermo</th></tr>
+     ${byT.map(([t,x])=>`<tr><td>${t}°</td><td class="n">${fmt(x.prod)}</td><td class="n">${pct(x.oee)}</td><td class="n">${pct(x.disp)}</td><td class="n">${pct(x.perf)}</td><td class="n">${pct(x.qual)}</td><td class="n">${fmt(x.fermo,1)}</td></tr>`).join('')}</table></div>
+   <div class="card" style="flex:1 1 420px"><h3 class="sqw">Top clienti per quantità</h3><div class="note">Pezzi prodotti nel periodo</div>${hbars(cli.map(c=>({n:c.n,v:c.a.prod,tip:`${c.n}\n${fmt(c.a.prod)} pz · scarto ${pct(c.a.scarto,2)}`})),{color:'#fff'})}</div>
+   <div class="card" style="flex:1 1 420px"><h3 class="sqg">Cambi stampo per macchina</h3><div class="note">Numero di cambi stampo (CodRisorsa) per centro di lavoro · periodo selezionato</div>${(()=>{const m=new Map();for(const r of rows){if(!m.has(r.v[I.CodCDL]))m.set(r.v[I.CodCDL],{n:0,last:null});if(CS.has(r)){const o=m.get(r.v[I.CodCDL]);o.n++;o.last=CS.get(r).p+' → '+r.v[I.CodRisorsa]}}
+     const it=[...m.entries()].sort((x,y)=>y[1].n-x[1].n||String(x[0]).localeCompare(String(y[0]))).map(([c,o])=>({n:c,v:o.n,tip:`${c}: ${o.n} cambi stampo${o.last?'\nUltimo: '+o.last:''}`}));return nCS?hbars(it,{color:'#FFD60A'}):'<div class="empty">Nessun cambio stampo nel periodo</div>'})()}</div>
+  </div>`}
+function topBy(rows,col,n){const m=new Map();for(const r of rows){const k=r.v[I[col]]??'(vuoto)';if(!m.has(k))m.set(k,[]);m.get(k).push(r)}
+  return [...m.entries()].map(([n,rs])=>({n,a:agg(rs)})).sort((a,b)=>b.a.prod-a.a.prod).slice(0,n)}
+let PROG=new Map(),PLIST=[],PRJ='';
+function parseProg(rows){PROG=new Map();PLIST=[];for(const r of rows||[]){const m=String(r[0]??'').trim(),n=String(r[1]??'').trim();if(!m||!n||/^(codrisorsa|stampo)$/i.test(m))continue;PROG.set(m,n);if(!PLIST.includes(n))PLIST.push(n)}}
+const prjOf=r=>PROG.get(String(r.v[I.CodRisorsa]??'').trim());
+function viewPrj(rows){
+  if(!PROG.size)return `<div class="card"><h3>Progetti</h3><div class="empty" style="line-height:1.7">Nel foglio <b>Progetti</b> di Google Fogli non ci sono ancora stampi.<br>Scrivi lo stampo (<b>CodRisorsa</b>) nella colonna A e il nome del progetto nella colonna B, poi premi <b>↻ Aggiorna</b>.</div></div>`;
+  const CS=calcCST(),by=new Map(PLIST.map(n=>[n,[]]));
+  for(const r of rows){const p=prjOf(r);if(p)by.get(p).push(r)}
+  const allP=new Map(PLIST.map(n=>[n,0]));for(const r of ROWS){if(!match(r,F.from,F.to))continue;const p=prjOf(r);if(p)allP.set(p,allP.get(p)+(+r.v[I.QtaProdotta]||0))}
+   const last=new Map();for(const r of ROWS){if(+r.v[I.Riga]!==1)continue;const p=prjOf(r);if(!p)continue;const d=ser2ms(r.v[I.DataOraInizio]);if(!(last.get(p)>=d))last.set(p,d)}
+  const molds=new Map();for(const[m,n]of PROG){if(!molds.has(n))molds.set(n,[]);molds.get(n).push(m)}
+  const dm=ms=>ms?dstr(ms).split('-').reverse().join('/'):'–';
+  const L=PLIST.map(n=>{const rs=by.get(n),a=agg(rs);return{n,rs,a,st:molds.get(n).length,art:new Set(rs.map(r=>r.v[I.CodArticolo])).size,odp:new Set(rs.map(r=>r.v[I.AnnoODP]+'/'+r.v[I.CodODP])).size,cs:rs.filter(r=>CS.has(r)).length,last:last.get(n),gg:new Set(rs.map(r=>Math.floor(ser2ms(r.v[I.DataOraInizio])/MS))).size,pz:allP.get(n),mph:a.ore>0?allP.get(n)/a.ore:null,mpg:null}});
+   for(const x of L)x.mpg=x.gg?x.pz/x.gg:null;
+  L.sort((x,y)=>y.a.prod-x.a.prod);
+  if(PRJ&&!PLIST.includes(PRJ))PRJ='';
+  const kp=(l,v,d='')=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
+  const list=`<div class="card"><h3>Progetti</h3><div class="note">${L.length} progetti nel foglio Progetti · dati del periodo selezionato · clicca un progetto per vedere il dettaglio</div><div class="tw" style="max-height:none"><table><tr><th>Progetto</th><th class="n">Stampi</th><th class="n">Articoli</th><th class="n">ODP</th><th class="n">Prodotto</th><th class="n">Target</th><th class="n">Media pz/ora</th><th class="n">Media pz/giorno</th><th class="n">OEE</th><th class="n">Scarto</th><th class="n">Ore macchina</th><th class="n">Ore fermo</th><th class="n">Cambi stampo</th><th>Ultima produzione</th></tr>
+   ${L.map(x=>`<tr class="pr${PRJ===x.n?' sel':''}" data-prj="${esc(x.n)}" style="cursor:pointer${x.rs.length?'':';color:var(--t3)'}"><td><b>${esc(x.n)}</b></td><td class="n">${x.st}</td><td class="n">${x.art}</td><td class="n">${x.odp}</td><td class="n">${fmt(x.a.prod)}</td><td class="n">${x.a.tq>0?fmt(x.a.tq):'–'}</td><td class="n">${x.mph!=null?fmt(x.mph):'–'}</td><td class="n">${x.mpg!=null?fmt(x.mpg):'–'}</td><td class="n">${pct(x.a.oee)}</td><td class="n">${pct(x.a.scarto,2)}</td><td class="n">${fmt(x.a.ore,1)}</td><td class="n">${fmt(x.a.fermo,1)}</td><td class="n">${x.cs?'<span class="cst">⇄</span>'+x.cs:'–'}</td><td>${dm(x.last)}</td></tr>`).join('')}</table></div></div>`;
+  const d=L.find(x=>x.n===PRJ);let det='';
+  if(d){const a=d.a;
+    if(!d.rs.length)det=`<div class="card" style="margin-top:14px"><h3>${esc(d.n)}</h3><div class="empty">Nessuna produzione nel periodo selezionato (stampi: ${esc(molds.get(d.n).join(', '))}). Ultima produzione: ${dm(d.last)}.</div></div>`;
+    else{
+      const days=(F.to-F.from)/MS+1,sg=GRAN;GRAN=days>200?'m':days>45?'s':'g';const sr=series(d.rs,F.from,F.to);GRAN=sg;
+      const bar=chart(sr.pts.map(p=>({l:p.l,v:p.a.prod,v2:p.a.tq>0?p.a.tq:null,t:`Prodotto: ${fmt(p.a.prod)} pz\nTarget: ${fmt(p.a.tq)} pz\nOEE: ${pct(p.a.oee)}`})),{f:v=>v>=1000?fmt(v/1000)+'k':fmt(v),full:true});
+      const line=chart(sr.pts.map(p=>({l:p.l,v:p.a.oee!=null?p.a.oee*100:null,t:`OEE: ${pct(p.a.oee)}\nScarto: ${pct(p.a.scarto,2)}`})),{kind:'line',f:v=>fmt(v)+'%',min0:false,color:'var(--oee)',full:true,vf:v=>fmt(v,1)+'%'});
+      const cli=new Map();for(const r of d.rs){const k=r.v[I.CodArticolo];if(!cli.has(k))cli.set(k,new Set());cli.get(k).add(r.v[I.Cliente])}
+      const mt=topBy(d.rs,'CodRisorsa',60),at=topBy(d.rs,'CodArticolo',60);
+      det=`<div style="margin-top:14px"><h3 style="margin:0 0 8px;font-size:16px;text-transform:uppercase">Progetto: ${esc(d.n)}</h3>
+       <div class="kpis">${kp('Quantità prodotta',fmt(a.prod),`target ${fmt(a.tq)} · ${pct(a.vsT,0)}`)}${kp('Media pezzi/ora',d.mph!=null?fmt(d.mph):'–','pezzi dello stampo (Riga 1+2) ÷ ore macchina')}${kp('Media pezzi/giorno',d.mpg!=null?fmt(d.mpg):'–',`su ${d.gg} giorni di produzione`)}${kp('OEE',pct(a.oee))}${kp('Disponibilità',pct(a.disp))}${kp('Performance',pct(a.perf))}${kp('Qualità',pct(a.qual))}${kp('Scarto',pct(a.scarto,2),`${fmt(a.nc)} non conformi`)}${kp('Ore macchina',fmt(a.ore,1))}${kp('Ore di fermo',fmt(a.fermo,1))}${kp('Cambi stampo','<span style="color:#FFD60A">⇄ '+d.cs+'</span>')}${kp('Ultima produzione',dm(d.last),`${d.odp} ODP nel periodo`)}</div>
+       <div class="grid"><div class="card"><h3 class="sqw">Quantità prodotta</h3><div class="legend"><span><i style="background:var(--rosso)"></i>Sotto target</span><span><i style="background:var(--good)"></i>Target raggiunto o superato</span><span><i style="background:var(--giallo)"></i>Target</span></div><div class="note">Andamento ${{g:'giornaliero',s:'settimanale',m:'mensile'}[sr.g]}, pezzi · linea = target</div>${bar}</div>
+       <div class="card"><h3 class="sqb">OEE</h3><div class="note">Andamento ${{g:'giornaliero',s:'settimanale',m:'mensile'}[sr.g]}</div>${line}</div></div>
+       <div class="grid"><div class="card"><h3>Stampi del progetto</h3><div class="tw" style="max-height:340px"><table><tr><th>Stampo</th><th class="n">Prodotto</th><th class="n">OEE</th><th class="n">Scarto</th><th class="n">Ore macchina</th></tr>${mt.map(m=>`<tr><td>${esc(m.n)}</td><td class="n">${fmt(m.a.prod)}</td><td class="n">${pct(m.a.oee)}</td><td class="n">${pct(m.a.scarto,2)}</td><td class="n">${fmt(m.a.ore,1)}</td></tr>`).join('')}</table></div></div>
+       <div class="card"><h3>Articoli</h3><div class="tw" style="max-height:340px"><table><tr><th>Articolo</th><th>Cliente</th><th class="n">Prodotto</th><th class="n">OEE</th><th class="n">Scarto</th></tr>${at.map(x=>`<tr><td>${esc(x.n)}</td><td>${esc([...(cli.get(x.n)||[])].join(', '))}</td><td class="n">${fmt(x.a.prod)}</td><td class="n">${pct(x.a.oee)}</td><td class="n">${pct(x.a.scarto,2)}</td></tr>`).join('')}</table></div></div></div>
+       <div class="grid"><div class="card"><h3>Centri di lavoro</h3><div class="note">Pezzi prodotti nel periodo</div>${hbars(topBy(d.rs,'CodCDL',20).map(c=>({n:c.n,v:c.a.prod})))}</div>
+       <div class="card"><h3>Clienti</h3><div class="note">Pezzi prodotti nel periodo</div>${hbars(topBy(d.rs,'Cliente',10).map(c=>({n:c.n,v:c.a.prod})))}</div></div></div>`}
+  }
+  return list+det}
+// Gruppi di causali di fermo: la prima regola che corrisponde al testo della causale vince. Modificabile.
+const FERMI_GRUPPI=[['Qualità',/qualit|benestare|controll/i],['Guasti',/guast|rottur|anomali/i],['Setup e attrezzaggio',/attrezzaggio|regolazion|cambio stampo/i],['Manutenzione e pulizia',/manutenzion|pulizi/i],['Personale',/personal|trasferiment|operator|sciopero|assemble|pausa/i],['Pianificazione',/fine produzione|non impegnat|nessun ordine|ordin|pianific/i],['Logistica e attese',/attesa|bancale|carrellist|material|trasport|chiusura|cambio nastro/i]];
+const gruppoFermo=c=>{const t=String(c||'');for(const [n,re] of FERMI_GRUPPI)if(re.test(t))return n;return 'Altro'};
+function radarSvg(g,tot){
+  const W=680,H=420,cx=W/2,cy=H/2+4,R=116,n=g.length,mx0=Math.max(...g.map(x=>x.h)),pw=Math.pow(10,Math.floor(Math.log10(mx0||1))),mx=[1,1.5,2,2.5,3,4,5,6,8,10].map(k=>k*pw).find(v=>v>=mx0)||1;
+  const ang=i=>-Math.PI/2+i*2*Math.PI/n,pt=(i,v)=>[cx+R*v/mx*Math.cos(ang(i)),cy+R*v/mx*Math.sin(ang(i))];
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:700px;display:block;margin:auto" role="img">`;
+  for(let k=1;k<=4;k++){const p=g.map((_,i)=>pt(i,mx*k/4).map(v=>v.toFixed(1)).join(',')).join(' ');s+=`<polygon points="${p}" fill="none" stroke="var(--line)" stroke-width="1"/>`;s+=`<text x="${cx+4}" y="${cy-R*k/4-2}" font-size="9" style="fill:var(--t3)">${fmt(mx*k/4,mx<10?1:0)} h</text>`}
+  g.forEach((x,i)=>{const [x2,y2]=pt(i,mx);s+=`<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--line)"/>`});
+  const poly=g.map((x,i)=>pt(i,x.h).map(v=>v.toFixed(1)).join(',')).join(' ');
+  s+=`<polygon points="${poly}" fill="rgba(248,79,56,.30)" stroke="var(--rosso)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  g.forEach((x,i)=>{const [px,py]=pt(i,x.h),a=ang(i),lx=cx+(R+18)*Math.cos(a),ly=cy+(R+18)*Math.sin(a),c=Math.cos(a),anc=Math.abs(c)<.25?'middle':c>0?'start':'end',dy=Math.abs(c)<.25?(Math.sin(a)<0?-14:10):0;
+    s+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4" fill="var(--rosso)" stroke="var(--surface)" stroke-width="2" data-tip="${esc(`${x.n}\n${fmt(x.h,1)} h · ${pct(x.h/tot)}`)}"/>`;
+    s+=`<text x="${lx.toFixed(1)}" y="${(ly+dy-2).toFixed(1)}" text-anchor="${anc}" font-size="12" font-weight="700" style="fill:var(--t1)">${esc(x.n)}</text><text x="${lx.toFixed(1)}" y="${(ly+dy+12).toFixed(1)}" text-anchor="${anc}" font-size="11" style="fill:var(--rosso)">${fmt(x.h,1)} h · ${pct(x.h/tot,0)}</text>`});
+  return s+'</svg>'}
+function donutSvg(sl,tot,cen){
+  const C=150,R=134,r0=84;let ang=-Math.PI/2;const pt=(an,rr)=>[(C+rr*Math.cos(an)).toFixed(2),(C+rr*Math.sin(an)).toFixed(2)];
+  let s=`<svg viewBox="0 0 300 300" width="100%" style="max-width:300px;display:block;margin:auto" role="img">`;
+  for(const x of sl){const f=x.h/tot,tip=esc(`${x.c}\n${fmt(x.h,1)} h · ${pct(f)}${x.n!=null?'\n'+fmt(x.n)+' dichiarazioni':''}`);
+    if(f>=.9999){s+=`<circle cx="${C}" cy="${C}" r="${(R+r0)/2}" fill="none" stroke="${x.col}" stroke-width="${R-r0}" data-tip="${tip}"/>`;continue}
+    const a1=ang,a2=ang+f*2*Math.PI;ang=a2;const lg=f>.5?1:0,p1=pt(a1,R),p2=pt(a2,R),p3=pt(a2,r0),p4=pt(a1,r0);
+    s+=`<path d="M${p1} A${R} ${R} 0 ${lg} 1 ${p2} L${p3} A${r0} ${r0} 0 ${lg} 0 ${p4} Z" fill="${x.col}" stroke="var(--surface)" stroke-width="2" data-tip="${tip}"/>`;
+    if(f>=.05){const m=pt((a1+a2)/2,(R+r0)/2);s+=`<text x="${m[0]}" y="${+m[1]+4}" text-anchor="middle" font-size="12" font-weight="700" style="fill:#fff;stroke:rgba(0,0,0,.55);stroke-width:3px;paint-order:stroke;pointer-events:none">${fmt(f*100,0)}%</text>`}}
+  return s+`<text x="${C}" y="${C-2}" text-anchor="middle" font-size="26" font-weight="700" style="fill:var(--t1)">${fmt(tot,1)}</text><text x="${C}" y="${C+20}" text-anchor="middle" font-size="12" style="fill:var(--t2)">${cen}</text></svg>`}
+function paretoSvg(arr,tot){
+  const top=arr.slice(0,10),W=900,h=340,P={l:56,r:46,t:20,b:74},iw=W-P.l-P.r,ih=h-P.t-P.b,base=P.t+ih;
+  const raw=Math.max(...top.map(x=>x.h)),pw=Math.pow(10,Math.floor(Math.log10(raw||1))),mx=[1,1.5,2,2.5,3,4,5,6,8,10].map(k=>k*pw).find(v=>v>=raw*1.08)||1;
+  const y=v=>base-v/mx*ih,yp=v=>base-v*ih,st=iw/top.length,bw=Math.min(44,st*.6);
+  let s=`<svg viewBox="0 0 ${W} ${h}" width="100%" role="img">`;
+  for(let i=0;i<=4;i++){const yy=base-ih*i/4;s+=`<line class="g" x1="${P.l}" x2="${W-P.r}" y1="${yy}" y2="${yy}"/><text x="${P.l-6}" y="${yy+4}" text-anchor="end">${fmt(mx*i/4,mx<10?1:0)}</text><text x="${W-P.r+6}" y="${yy+4}" style="fill:var(--t2)">${i*25}%</text>`}
+  s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${yp(.8)}" y2="${yp(.8)}" stroke="var(--t3)" stroke-dasharray="5 4"/><text x="${W-P.r-4}" y="${yp(.8)-5}" text-anchor="end" font-size="10" style="fill:var(--t3)">80%</text>`;
+  let cum=0,p='',dots='',lab='';
+  top.forEach((x,i)=>{const cx=P.l+st*i+st/2;cum+=x.h;const cp=cum/tot;
+    s+=`<rect x="${cx-bw/2}" y="${y(x.h)}" width="${bw}" height="${base-y(x.h)}" fill="var(--rosso)" data-tip="${esc(`${x.c}\n${fmt(x.h,1)} h · ${pct(x.h/tot)}\n${fmt(x.n)} dichiarazioni\nCumulata ${pct(cp,0)}`)}"/>`;
+    s+=`<text x="${cx}" y="${y(x.h)-5}" text-anchor="middle" font-size="10" font-weight="700" style="fill:var(--t1);pointer-events:none">${fmt(x.h,0)}</text>`;
+    p+=(i?'L':'M')+cx+','+yp(cp);dots+=`<circle cx="${cx}" cy="${yp(cp)}" r="3.5" fill="#fff" stroke="var(--surface)" stroke-width="2" style="pointer-events:none"/>`;
+    const ws=x.c.replace(/\//g,'/ ').split(/\s+/).flatMap(w=>w.match(/.{1,16}/g)||[]),ln=[];for(const w of ws){const l=ln[ln.length-1];if(l!==undefined&&(l+' '+w).length<=16)ln[ln.length-1]=l+' '+w;else ln.push(w)}
+    lab+=`<text text-anchor="middle" font-size="10" style="fill:var(--t2)">${ln.map((t,k)=>`<tspan x="${cx}" y="${base+16+k*12}">${esc(t)}</tspan>`).join('')}</text>`});
+  return s+`<path d="${p}" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" style="pointer-events:none"/>${dots}${lab}</svg>`}
+function stackRows(items,mx){
+  if(!items.length)return '<div class="empty">Nessun fermo nel periodo</div>';
+  return `<div class="sk">${items.map(o=>{const w=v=>(v/mx*100).toFixed(2),tot=o.h+o.nd;
+   return `<div class="skr" data-tip="${esc(`${o.n}\nFermi dichiarati: ${fmt(o.h,1)} h (${fmt(o.dn)} dichiarazioni)\nNon dichiarate: ${fmt(o.nd,1)} h\nFermo sulle ore totali: ${pct(o.p)}${o.top?'\nCausa principale: '+o.top:''}`)}"><span class="n">${esc(o.n)}</span>
+   <span class="skb"><i style="width:${w(o.h)}%;background:var(--rosso)"></i><i style="width:${w(o.nd)}%;background:var(--grigio)"></i></span>
+   <span class="x"><b>${fmt(o.h,1)} h</b> <span style="color:var(--t3)">+ ${fmt(o.nd,1)}</span></span><span class="x2">${fmt(o.dn)}</span><span class="x3">${pct(o.p)}</span></div>`}).join('')}</div>`}
+let FGOPEN=new Set();
+function viewFermi(rows){
+  const m=new Map(),cn=new Map();let tot=0,totN=0;
+  for(const r of rows)for(let i=1;i<=10;i++){const c=r.v[I['Fermo'+i]],h=+r.v[I['OreFermo'+i]]||0;if(c&&h>0){m.set(c,(m.get(c)||0)+h);cn.set(c,(cn.get(c)||0)+1);tot+=h;totN++}}
+  const arr=[...m.entries()].sort((a,b)=>b[1]-a[1]);
+  const a=agg(rows),ore3=a.ore+a.fermo+a.nd||1;
+  const gm=new Map([...FERMI_GRUPPI.map(x=>x[0]),'Altro'].map(n=>[n,{n,h:0,dn:0,c:[]}]));for(const [c,h] of arr){const o=gm.get(gruppoFermo(c));o.h+=h;o.dn+=cn.get(c);o.c.push([c,h,cn.get(c)])}
+  const gl=[...gm.values()].filter(x=>x.h>0||x.n!=='Altro'),gs=[...gl].sort((x,y)=>y.h-x.h);
+  const car=arr.map(([c,h])=>({c,h,n:cn.get(c)}));
+  const PC=['#F84F38','#FB7A67','#C93A28','#FDA597','#9E2B1D','#FDC7BE','#7A2116','#E8604C'];
+  const dsl=gs.filter(x=>x.h>0).map((x,i)=>({c:x.n,h:x.h,n:x.dn,col:PC[i%PC.length]}));
+  const donut=tot?donutSvg(dsl,tot,'ore di fermo')+`<div style="margin-top:10px;display:grid;gap:4px">${dsl.map(x=>`<div style="display:flex;gap:8px;align-items:center;font-size:12px"><i style="width:10px;height:10px;border-radius:2px;background:${x.col};flex:none"></i><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.c)}</span><span style="color:var(--t3)">${fmt(x.n)} dich.</span><b style="width:62px;text-align:right">${fmt(x.h,1)} h</b><span style="width:44px;text-align:right;color:var(--t2)">${pct(x.h/tot)}</span></div>`).join('')}</div>`:'';
+  const by=col=>{const g=new Map();for(const r of rows){const k=r.v[I[col]]??'(vuoto)';if(!g.has(k))g.set(k,[]);g.get(k).push(r)}
+    return [...g.entries()].map(([n,rs])=>{const cm=new Map();let h=0,dn=0;for(const r of rs)for(let i=1;i<=10;i++){const c=r.v[I['Fermo'+i]],x=+r.v[I['OreFermo'+i]]||0;if(c&&x>0){h+=x;dn++;cm.set(c,(cm.get(c)||0)+x)}}
+      const q=agg(rs),top=[...cm.entries()].sort((x,y)=>y[1]-x[1])[0];return{n,h,dn,nd:q.nd,p:h/((q.ore+h+q.nd)||1),top:top?top[0]:''}}).filter(o=>o.h>0||o.nd>0).sort((x,y)=>y.h-x.h)};
+  const bm=by('CodCDL').slice(0,12),ba=by('CodArticolo').slice(0,12);
+  const mxS=Math.max(1,...bm.map(o=>o.h+o.nd),...ba.map(o=>o.h+o.nd));
+  const SH=`<div class="skh"><span class="n"></span><span class="skb" style="background:none"></span><span class="x">Ore (dich. + non dich.)</span><span class="x2">Dich.</span><span class="x3">% su ore</span></div>`;
+  const leg=`<div class="legend"><span><i style="background:var(--rosso)"></i>Fermi dichiarati</span><span><i style="background:var(--grigio)"></i>Non dichiarate</span></div>`;
+  const {g,pts}=series(rows);const gln={g:'giornaliero',s:'settimanale',m:'mensile'}[g];
+  const tl=chart(pts.map(p=>({l:p.l,v:p.a.fermo,t:`Ore di fermo: ${fmt(p.a.fermo,1)} h\nNon dichiarate: ${fmt(p.a.nd,1)} h\nFermo sulle ore totali: ${pct(p.a.fermo/((p.a.ore+p.a.fermo+p.a.nd)||1))}`})),{color:'var(--rosso)',full:true,vf:v=>fmt(v,1),f:v=>fmt(v,0),w:1500,h:250});
+  let cum=0;
+  return `<div class="kpis"><div class="kpi"><div class="l">Ore di fermo dichiarate</div><div class="v">${fmt(tot,1)}</div></div>
+   <div class="kpi"><div class="l">Dichiarazioni di fermo</div><div class="v">${fmt(totN)}</div><div class="d">media ${fmt(totN?tot/totN:0,2)} h ciascuna</div></div>
+   <div class="kpi"><div class="l">Ore non dichiarate</div><div class="v">${fmt(a.nd,1)}</div><div class="d">tempo non attribuito</div></div>
+   <div class="kpi"><div class="l">Fermo ÷ ore totali</div><div class="v">${pct(a.fermo/ore3)}</div></div>
+   <div class="kpi"><div class="l">Non dichiarate ÷ ore totali</div><div class="v">${pct(a.nd/ore3)}</div></div></div>
+   <div class="grid" style="margin-bottom:14px"><div class="card" style="grid-column:1/-1"><h3 class="sqr">Gruppi di causali</h3><div class="note">Le causali sono raggruppate per tipo · radar: ore di fermo per gruppo · clicca un gruppo a destra per vedere le sue causali <span class="chip" data-fgall="1" style="margin-left:8px">Espandi / comprimi tutto</span></div>
+   ${tot?`<div style="display:flex;gap:28px;flex-wrap:wrap;align-items:center"><div style="flex:1 1 460px;min-width:0">${radarSvg(gl,tot)}</div>
+   <div style="flex:1 1 440px;min-width:0"><table><tr><th>Gruppo / causale</th><th class="n">Dich.</th><th class="n">Ore</th><th class="n">%</th></tr>${gs.filter(x=>x.h>0).map(x=>`<tr class="gr" data-fg="${esc(x.n)}" style="cursor:pointer"><td><b><span class="chev">${FGOPEN.has(x.n)?'▾':'▸'}</span> ${esc(x.n)}</b> <span style="color:var(--t3);font-weight:400;font-size:11px">· ${x.c.length} caus.</span></td><td class="n"><b>${fmt(x.dn)}</b></td><td class="n"><b>${fmt(x.h,1)}</b></td><td class="n"><b>${pct(x.h/tot)}</b></td></tr>`+x.c.map(([c,h,n])=>`<tr class="gc" data-of="${esc(x.n)}"${FGOPEN.has(x.n)?'':' hidden'}><td>${esc(c)}</td><td class="n">${fmt(n)}</td><td class="n">${fmt(h,1)}</td><td class="n">${pct(h/tot)}</td></tr>`).join('')).join('')}</table></div></div>`:'<div class="empty">Nessun fermo nel periodo</div>'}</div></div>
+   <div class="grid" style="margin-bottom:14px;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)"><div class="card"><h3 class="sqr">Pareto delle cause</h3><div class="note">Prime 10 cause per ore di fermo · linea bianca: % cumulata · tratteggio: soglia 80%</div>${tot?paretoSvg(car,tot):'<div class="empty">Nessun fermo nel periodo</div>'}</div>
+   <div class="card"><h3 class="sqr">Ripartizione per gruppo</h3><div class="note">Ore di fermo e dichiarazioni per gruppo di causali</div>${donut||'<div class="empty">Nessun fermo nel periodo</div>'}</div></div>
+   <div class="grid" style="margin-bottom:14px"><div class="card" style="grid-column:1/-1"><h3 class="sqr">Andamento dei fermi</h3><div class="note">Ore di fermo dichiarate · andamento ${gln}</div>${tl}</div></div>
+   <div class="grid" style="margin-bottom:14px"><div class="card"><h3 class="sqr">Macchine con più fermi</h3><div class="note">Ore di fermo per centro di lavoro, con le ore non dichiarate · passa il mouse per la causa principale</div>${leg}${SH}${stackRows(bm,mxS)}</div>
+   <div class="card"><h3 class="sqr">Articoli con più fermi</h3><div class="note">Primi 12 articoli per ore di fermo · passa il mouse per la causa principale</div>${leg}${SH}${stackRows(ba,mxS)}</div></div>
+   <div class="grid"><div class="card" style="grid-column:1/-1"><h3 class="sqr">Dettaglio cause di fermo</h3><div class="note">Ore nel periodo · dichiarazioni · durata media · % sul totale · cumulata</div>
+   ${arr.length?`<div class="tw" style="max-height:none"><table><tr><th>#</th><th>Causa</th><th>Gruppo</th><th class="n">Dich.</th><th class="n">Ore</th><th class="n">Media h</th><th class="n">%</th><th class="n">Cumulata</th><th style="width:26%"></th></tr>${arr.map(([c,h],i)=>{cum+=h;const n=cn.get(c);return `<tr><td>${i+1}</td><td>${esc(c)}</td><td style="color:var(--t2)">${esc(gruppoFermo(c))}</td><td class="n">${fmt(n)}</td><td class="n"><b>${fmt(h,1)}</b></td><td class="n">${fmt(h/n,2)}</td><td class="n">${pct(h/tot)}</td><td class="n">${pct(cum/tot,0)}</td><td><div class="hb" style="grid-template-columns:1fr"><span class="bar" data-tip="${esc(c+': '+fmt(h,1)+' h')}"><i style="width:${h/arr[0][1]*100}%"></i></span></div></td></tr>`}).join('')}</table></div>`:'<div class="empty">Nessun fermo nel periodo</div>'}</div></div>`}
+function macChart(arr){
+  if(!arr.length)return '<div class="empty">Nessun dato nel periodo</div>';
+  const W=1000,h=372,P={l:62,r:20,t:22,b:54},iw=W-P.l-P.r,ih=h-P.t-P.b,OC='var(--oee)';
+  const raw=Math.max(...arr.flatMap(x=>[x.a.prod,x.a.tq]))*1.25,pw=Math.pow(10,Math.floor(Math.log10(raw))),mx=[1,1.2,1.6,2,2.4,3,4,5,6,8,10].map(k=>k*pw).find(v=>v>=raw);
+  const y=v=>P.t+ih-v/mx*ih,st=iw/arr.length,bw=Math.min(46,st*.42),ext=Math.max(2,Math.min(8,(st-bw)/5));
+  const fk=v=>fmt(v),halo='stroke:var(--surface);stroke-width:3px;paint-order:stroke;pointer-events:none',base=P.t+ih;
+  let s=`<svg viewBox="0 0 ${W} ${h}" width="100%" role="img">`;
+  for(let i=0;i<=4;i++){const yy=base-ih*i/4;s+=`<line class="g" x1="${P.l}" x2="${W-P.r}" y1="${yy}" y2="${yy}"/><text x="${P.l-6}" y="${yy+4}" text-anchor="end">${fk(mx*i/4)}</text>`}
+  let top='';
+  arr.forEach((m,i)=>{const cx=P.l+st*i+st/2,yp=y(m.a.prod),cmp=Math.round(m.a.prod)-Math.round(m.a.tq);
+    s+=`<rect x="${cx-bw/2}" y="${yp}" width="${bw}" height="${Math.max(0,base-yp)}" fill="var(--s1)"/>`;
+    const yt=m.a.tq>0?y(m.a.tq):null,ytop=Math.min(yp,yt==null?yp:yt);
+    top+=`<text transform="translate(${cx+4},${ytop-6}) rotate(-90)" font-size="10" style="fill:var(--t1);${halo}">${fk(m.a.prod)}</text>`;
+    if(yt!=null){
+      s+=`<line x1="${cx-bw/2-ext}" x2="${cx+bw/2+ext}" y1="${yt}" y2="${yt}" stroke="var(--giallo)" stroke-width="3"/>`;
+      const ax=cx+bw/2+ext+7;
+      if(cmp>0)s+=`<path d="M${ax},${yt-5} L${ax+5},${yt+4} L${ax-5},${yt+4} Z" fill="var(--good)"/>`;
+      else if(cmp<0)s+=`<path d="M${ax-5},${yt-4} L${ax+5},${yt-4} L${ax},${yt+5} Z" fill="var(--rosso)"/>`;
+      else s+=`<line x1="${ax-6}" x2="${ax+6}" y1="${yt}" y2="${yt}" stroke="#fff" stroke-width="3"/>`}
+    if(m.a.oee!=null)s+=`<rect x="${cx-27}" y="${base+6}" width="54" height="19" fill="${OC}" style="pointer-events:none"/><text x="${cx}" y="${base+19.5}" text-anchor="middle" font-size="12" font-weight="700" style="fill:#fff;pointer-events:none">${fmt(m.a.oee*100,1)}%</text>`;
+    s+=`<text x="${cx}" y="${h-8}" text-anchor="middle">${esc(m.n)}</text>`;
+    s+=`<rect x="${P.l+st*i}" y="${P.t}" width="${st}" height="${ih+P.b}" fill="transparent" data-tip="${esc(`${m.n}\nProdotto: ${fmt(m.a.prod)} pz\nTarget: ${fmt(m.a.tq)} pz (${pct(m.a.vsT,0)})\nOEE: ${pct(m.a.oee)}\nDisp ${pct(m.a.disp)} · Perf ${pct(m.a.perf)} · Qual ${pct(m.a.qual)}`)}"/>`});
+  return s+top+'</svg>'}
+const isSetup=c=>/^(attrezzaggio|regolazioni)/i.test(String(c||'').trim());
+// ---------- Calendario: letto dal calendario del HUB ----------
+let DBDAYS=new Map();
+function buildDbDays(){DBDAYS=new Map();for(const r of ROWS){const d=ser2ms(r.v[I.DataOraInizio]);if(!DBDAYS.has(d))DBDAYS.set(d,new Set());if(r.v[I.NroTurno]!=null)DBDAYS.get(d).add(String(r.v[I.NroTurno]))}}
+const stdOre=d=>{const w=new Date(d).getUTCDay();return w>=1&&w<=5?7.5:6}; // Lun-Ven 7,5 h · Sab (e Dom) 6 h
+function calDay(d){
+  const db=DBDAYS.get(d),o=XLSCAL?XLSCAL.get(d):null;
+  const def={lav:!!db,turni:db?[...db].sort():[],ore:stdOre(d)};
+  if(!o||!Object.keys(o).length)return {...def,src:'db'};
+  const lav=o.lav!==undefined?o.lav:def.lav;
+  const turni=o.turni!==undefined?Array.from({length:o.turni},(_,i)=>String(i+1)):(def.turni.length?def.turni:['1','2']);
+  return {lav,turni:lav?turni:[],ore:o.ore!==undefined?o.ore:def.ore,src:'xls'}}
+function calList(){const out=[];for(let d=F.from;d<=F.to;d+=MS)out.push([d,calDay(d)]);return out}
+const GG=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'],MM=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+function isoWeek(ms){const d=new Date(ms),n=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-n);const y0=Date.UTC(d.getUTCFullYear(),0,1);return Math.ceil(((d-y0)/86400000+1)/7)}
+function utilizzo(){
+  const inP=r=>{const d=ser2ms(r.v[I.DataOraInizio]);return d>=F.from&&d<=F.to&&(!F.turno||String(r.v[I.NroTurno])===F.turno)&&+r.v[I.Riga]===1};
+  const base=ROWS.filter(inP);
+  const days=calList().filter(([,c])=>c.lav);
+  const mach=uniq('CodCDL').filter(c=>F.cdls.has(c));
+  const slot=new Map();
+  for(const r of base){const k=r.v[I.CodCDL]+'|'+ser2ms(r.v[I.DataOraInizio])+'|'+r.v[I.NroTurno];if(!slot.has(k))slot.set(k,[]);slot.get(k).push(r)}
+  return mach.map(m=>{const o={n:m,cap:0,run:0,set:0,fer:0,nd:0,nc:0};
+    for(const [d,c] of days)for(const tu of c.turni){
+      if(F.turno&&tu!==F.turno)continue;
+      const H=c.ore;o.cap+=H;const rs=slot.get(m+'|'+d+'|'+tu)||[];
+      let a=0,f=0,st=0,n=0;for(const r of rs){a+=+r.v[I.OreMacchina]||0;n+=Math.max(0,+r.v[I['Ore Non Dichiarate']]||0);
+        for(let q=1;q<=10;q++){const h=+r.v[I['OreFermo'+q]]||0,cs=r.v[I['Fermo'+q]];if(h>0){if(isSetup(cs))st+=h;else f+=h}}}
+      const s=a+f+st+n,k=s>H?H/s:1;a*=k;f*=k;st*=k;n*=k;
+      o.run+=a;o.fer+=f;o.set+=st;o.nd+=n;o.nc+=Math.max(0,H-a-f-st-n)}
+    return o}).filter(o=>o.cap>0)}
+const UC=[['run','In marcia','#3CB4A5'],['set','Setup','#FFD60A'],['fer','Fermi dichiarati','var(--rosso)'],['nd','Non dichiarate','var(--grigio)'],['nc','Senza consuntivo','#59618a']];
+function viewUtil(){
+  const u=utilizzo().sort((a,b)=>b.run/b.cap-a.run/a.cap);
+  const T=u.reduce((s,o)=>({cap:s.cap+o.cap,run:s.run+o.run,set:s.set+o.set,fer:s.fer+o.fer,nd:s.nd+o.nd,nc:s.nc+o.nc}),{cap:0,run:0,set:0,fer:0,nd:0,nc:0});
+  const seg=(o,k,c,l)=>{const p=o[k]/o.cap*100;return `<i style="width:${p}%;background:${c}${k==='nc'?';background-image:repeating-linear-gradient(135deg,#0003 0 4px,transparent 4px 8px)':''}${k==='fer'?';color:#fff':''}" data-tip="${esc(`${o.n} · ${l}\n${fmt(o[k],1)} h su ${fmt(o.cap,1)} h possibili (${fmt(p,1)}%)`)}">${p>=6?fmt(p,1)+'%':''}</i>`};
+  const row=o=>`<div class="ur"><span class="n">${esc(o.n)}</span><span class="ub">${UC.map(([k,l,c])=>seg(o,k,c,l)).join('')}</span><span class="x">${fmt(o.cap,0)} h</span></div>`;
+  return `<div class="card" style="margin-bottom:14px"><div class="row hd"><div><h3>Utilizzo del tempo per macchina</h3><div class="note" style="margin:0">Solo righe con Riga = 1. Tempo possibile (apertura) = giorni, turni e ore per turno del calendario, suddiviso in marcia, setup (attrezzaggio/disattrezzaggio e regolazioni), altri fermi dichiarati, ore non dichiarate e tempo senza consuntivo. Il filtro cliente non si applica.</div></div>
+    </div>
+    <div class="legend" style="margin-top:8px">${UC.map(([k,l,c])=>`<span><i style="background:${c}"></i>${l} <b style="color:var(--t1)">${pct(T[k]/(T.cap||1))}</b></span>`).join('')}</div>
+    <div>${u.length?u.map(row).join(''):'<div class="empty">Nessun dato nel periodo</div>'}</div>
+    <div class="tw" style="margin-top:12px;max-height:none"><table><tr><th>CDL</th><th class="n">Ore possibili</th>${UC.map(([k,l])=>`<th class="n">${l} (h)</th><th class="n">%</th>`).join('')}</tr>
+    ${u.map(o=>`<tr><td>${esc(o.n)}</td><td class="n">${fmt(o.cap,1)}</td>${UC.map(([k])=>`<td class="n">${fmt(o[k],1)}</td><td class="n"><b>${pct(o[k]/o.cap)}</b></td>`).join('')}</tr>`).join('')}
+    <tr><td><b>Totale</b></td><td class="n">${fmt(T.cap,1)}</td>${UC.map(([k])=>`<td class="n">${fmt(T[k],1)}</td><td class="n"><b>${pct(T[k]/(T.cap||1))}</b></td>`).join('')}</tr></table></div></div>`}
+function viewMac(rows){
+  const m=new Map();for(const r of rows){const k=r.v[I.CodCDL]??'(vuoto)';if(!m.has(k))m.set(k,[]);m.get(k).push(r)}
+  const arr=[...m.entries()].map(([n,rs])=>({n,a:agg(rs)})).sort((a,b)=>b.a.prod-a.a.prod);
+  const th=(l)=>`<th class="n">${l}</th>`;
+  const byName=[...arr].sort((a,b)=>String(a.n).localeCompare(String(b.n)));
+  return viewUtil()+`<div class="card" style="margin-bottom:14px"><h3 class="sqw">Pezzi prodotti, target e OEE per macchina</h3><div class="note">Colonne: pezzi prodotti · riquadro blu sopra il centro di lavoro: OEE % · target = Target colpi/ora × ore macchina</div>
+   <div class="legend"><span><i style="background:var(--s1)"></i>Pezzi prodotti</span><span><i style="background:var(--giallo);height:3px;width:16px;border-radius:0;vertical-align:middle"></i>Target pezzi</span><span style="color:var(--good)">▲ <span style="color:var(--t2)">sopra target</span></span><span style="color:var(--rosso)">▼ <span style="color:var(--t2)">sotto target</span></span><span><b style="color:#fff">▬</b> <span style="color:var(--t2)">a target</span></span><span><i style="background:var(--oee)"></i>OEE %</span></div>${macChart(byName)}</div>
+   <div class="grid"><div class="card"><h3 class="sqb">OEE per centro di lavoro</h3><div class="note">Ordinato per quantità prodotta</div>${hbars(arr.filter(x=>x.a.oee!=null).map(x=>({n:x.n,v:x.a.oee*100,tip:`${x.n}\nOEE ${pct(x.a.oee)}\nDisp ${pct(x.a.disp)} · Perf ${pct(x.a.perf)} · Qual ${pct(x.a.qual)}`})),{f:v=>fmt(v,1)+'%',color:'var(--oee)'})}</div>
+   <div class="card"><h3 class="sqr">Ore di fermo per centro di lavoro</h3><div class="note">Ore nel periodo</div>${hbars([...arr].sort((a,b)=>b.a.fermo-a.a.fermo).map(x=>({n:x.n,v:x.a.fermo})),{f:v=>fmt(v,1)+' h',color:'var(--rosso)'})}</div>
+   <div class="card" style="grid-column:1/-1"><h3>Dettaglio</h3><div class="tw"><table><tr><th>CDL</th>${th('Dichiaraz.')}${th('Prodotto')}${th('Scarto')}${th('Ore macch.')}${th('Ore fermo')}${th('Disp.')}${th('Perf.')}${th('Qual.')}${th('OEE')}${th('Anomalie')}</tr>
+   ${arr.map(({n,a})=>`<tr><td>${esc(n)}</td><td class="n">${fmt(a.n)}</td><td class="n">${fmt(a.prod)}</td><td class="n">${pct(a.scarto,2)}</td><td class="n">${fmt(a.ore,1)}</td><td class="n">${fmt(a.fermo,1)}</td><td class="n">${pct(a.disp)}</td><td class="n">${pct(a.perf)}</td><td class="n">${pct(a.qual)}</td><td class="n"><b>${pct(a.oee)}</b></td><td class="n">${a.anom}</td></tr>`).join('')}</table></div></div></div>`}
+const PS=40;
+function calcCST(){
+  const CST=new Map(),byC=new Map();for(const r of ROWS){if(+r.v[I.Riga]!==1)continue;const c=r.v[I.CodCDL];if(!byC.has(c))byC.set(c,[]);byC.get(c).push(r)}
+  for(const l of byC.values()){l.sort((x,y)=>ser2ms(x.v[I.DataOraInizio])-ser2ms(y.v[I.DataOraInizio])||(+x.v[I.NroTurno]||0)-(+y.v[I.NroTurno]||0)||(+x.v[I.Progressivo]||0)-(+y.v[I.Progressivo]||0));
+    for(let i=1;i<l.length;i++){const p=String(l[i-1].v[I.CodRisorsa]||'').trim(),q=String(l[i].v[I.CodRisorsa]||'').trim();if(p&&q&&p!==q)CST.set(l[i],{p,d:ser2ms(l[i-1].v[I.DataOraInizio])})}}
+  return CST}
+function viewDati(){
+  let rows=ROWS.filter(r=>match(r,F.from,F.to)&&(!ONLY1||+r.v[I.Riga]===1));
+  if(QS){const q=QS.toLowerCase();rows=rows.filter(r=>[I.Cliente,I.CodArticolo,I.CodCDL,I.CodODP,I.Progressivo,I.CodRisorsa].some(i=>String(r.v[i]??'').toLowerCase().includes(q)))}
+  rows.sort((a,b)=>b.v[I.DataOraInizio]-a.v[I.DataOraInizio]||b.v[I.Progressivo]-a.v[I.Progressivo]);
+  const CUM=new Map(),grp=new Map();
+  for(const r of ROWS){const k=r.v[I.AnnoODP]+'/'+r.v[I.CodODP]+'/'+r.v[I.Riga];let g=grp.get(k);if(!g)grp.set(k,g=[]);g.push(r)}
+  for(const g of grp.values()){g.sort((x,y)=>ser2ms(x.v[I.DataOraInizio])-ser2ms(y.v[I.DataOraInizio])||(+x.v[I.NroTurno]||0)-(+y.v[I.NroTurno]||0)||(+x.v[I.Progressivo]||0)-(+y.v[I.Progressivo]||0));let c=0;for(const r of g){c+=+r.v[I.QtaProdotta]||0;CUM.set(r,c)}}
+  const CST=calcCST();
+  const stp=r=>{const s=esc(r.v[I.CodRisorsa]),c=CST.get(r);return c?`<span class="cst" title="Cambio stampo sul centro di lavoro ${esc(r.v[I.CodCDL])}: da ${esc(c.p)} (ultimo uso il ${dstr(c.d).split('-').reverse().join('/')}) a ${s}">⇄</span>${s} <span style="color:#FFD60A;font-size:11px">(prima: ${esc(c.p)} · ${dstr(c.d).slice(8)}/${dstr(c.d).slice(5,7)})</span>`:s};
+  const pages=Math.max(1,Math.ceil(rows.length/PS));PAGE=Math.min(PAGE,pages-1);
+  const sl=rows.slice(PAGE*PS,PAGE*PS+PS);
+  return `<div class="card"><div class="row hd" style="margin-bottom:8px"><div><h3>Dati di produzione</h3><div class="note" style="margin:0">${fmt(rows.length)} righe (filtri attivi) · clicca una riga per aprire la scheda di produzione (sola lettura) · <span class="cst">⇄</span> = cambio stampo sul centro di lavoro rispetto alla produzione precedente</div></div>
+   <label style="font-size:12px;display:flex;gap:5px;align-items:center;white-space:nowrap"><input type="checkbox" id="o1" ${ONLY1?'checked':''}> Solo Riga 1</label><input id="qs" placeholder="Cerca cliente, articolo, CDL, ODP…" value="${esc(QS)}" style="background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:280px"></div>
+   <div class="tw"><table><tr><th>Data</th><th>T</th><th>CDL</th><th>Cliente</th><th class="n">Riga</th><th>Articolo</th><th>Stampo</th><th class="n">Anno ODP</th><th class="n">ODP</th><th class="n" title="Quantità dell'ordine">Da produrre</th><th class="n" title="Cumulato dell'ODP fino a fine di questo turno">Già prodotto</th><th class="n" title="Quantità prodotta nel turno della riga">Prod. turno</th><th class="n">Non conf.</th><th class="n">Ore macch.</th><th class="n" title="Quantità prodotta ÷ ore macchina della riga (valida anche per Riga 2)">Media pz/ora</th><th class="n">Ore fermo</th><th>Check</th><th></th></tr>
+   ${sl.map(r=>{const v=r.v;return `<tr class="cl" data-id="${r.id}"><td>${dstr(ser2ms(v[I.DataOraInizio]))}</td><td>${esc(v[I.NroTurno])}</td><td>${esc(v[I.CodCDL])}</td><td>${esc(String(v[I.Cliente]??'').slice(0,34))}</td><td class="n">${esc(v[I.Riga])}</td><td>${esc(v[I.CodArticolo])}</td><td>${stp(r)}</td><td class="n">${esc(v[I.AnnoODP])}</td><td class="n">${esc(v[I.CodODP])}</td><td class="n">${fmt(v[I.QtaDaProdurre])}</td><td class="n">${fmt(CUM.get(r))}</td><td class="n">${fmt(v[I.QtaProdotta])}</td><td class="n">${fmt(v[I.QtaNonConforme])}</td><td class="n">${fmt(v[I.OreMacchina],2)}</td><td class="n">${+v[I.OreMacchina]>0?fmt((+v[I.QtaProdotta]||0)/+v[I.OreMacchina]):'–'}</td><td class="n">${fmt(v[I.TotFermo],2)}</td><td><span class="badge ${v[I['Check Colpi']]==='OK'?'b-ok':'b-an'}">${esc(v[I['Check Colpi']]??'')}</span></td><td>${r.st==='new'?'<span class="badge b-new">nuova</span>':r.st==='mod'?'<span class="badge b-mod">modificata</span>':''}</td></tr>`}).join('')}</table></div>
+   <div class="pager"><button class="btn" data-pg="-1" ${PAGE===0?'disabled':''}>←</button>Pagina ${PAGE+1} / ${pages}<button class="btn" data-pg="1" ${PAGE>=pages-1?'disabled':''}>→</button></div></div>`}
+// ---------- Revisione cicli (pezzi/ora) ----------
+// Ciclo = pezzi prodotti ÷ ore macchina (righe con Riga = 1; con la spunta anche Riga 2 = articoli aggiuntivi sullo stesso stampo, che condividono le ore della Riga 1).
+// Chiave di confronto = centro di lavoro + stampo (CodRisorsa) + articolo. Velocità ideale e target sono medie pesate sulle ore.
+let CIC={anno:'roll',minOre:16,soglia:3,solo:'tutti',r2:false};
+function cicQuarters(){
+  const mx=maxDate(),d=new Date(mx);let y=d.getUTCFullYear(),q=Math.floor(d.getUTCMonth()/3),L=[];
+  if(CIC.anno==='roll'){for(let i=3;i>=0;i--){let yy=y,qq=q-i;while(qq<0){qq+=4;yy--}L.push([yy,qq])}}
+  else for(let qq=0;qq<4;qq++)L.push([+CIC.anno,qq]);
+  return L.map(([yy,qq])=>({y:yy,q:qq,from:Date.UTC(yy,3*qq,1),to:Date.UTC(yy,3*qq+3,1)-MS,l:`T${qq+1} ${yy}`,open:mx>=Date.UTC(yy,3*qq,1)&&mx<=Date.UTC(yy,3*qq+3,1)-MS}))}
+function cicData(Q){
+  const m=new Map(),tq=Q.map(()=>({ore:0,pz:0,id:0,oi:0,tg:0,ot:0}));
+  const sk=r=>[r.v[I.CodCDL],r.v[I.DataOraInizio],r.v[I.NroTurno],r.v[I.AnnoODP],r.v[I.CodODP]].join('|'),base=new Map();
+  if(CIC.r2)for(const r of ROWS)if(+r.v[I.Riga]===1)base.set(sk(r),r);
+  for(const r of ROWS){
+    const riga=+r.v[I.Riga],main=riga===1;if(!main&&!(CIC.r2&&riga>1))continue;
+    if(!match(r,Q[0].from,Q[3].to))continue;
+    const b0=main?null:base.get(sk(r)),g=n=>+r.v[I[n]]||0,gb=n=>g(n)||(b0?+b0.v[I[n]]||0:0);
+    const ore=gb('OreMacchina'),pz=g('QtaProdotta');if(ore<=0)continue;
+    const t=ser2ms(r.v[I.DataOraInizio]),qi=Q.findIndex(x=>t>=x.from&&t<=x.to);if(qi<0)continue;
+    const cdl=String(r.v[I.CodCDL]??''),st=String(r.v[I.CodRisorsa]??'').trim()||'(senza stampo)',art=String(r.v[I.CodArticolo]??'').trim()||'(senza articolo)';
+    const k=cdl+'|'+st+'|'+art;let o=m.get(k);
+    if(!o)m.set(k,o={cdl,st,art,r2:0,q:Q.map(()=>({ore:0,pz:0})),ore:0,pz:0,id:0,oi:0,tg:0,ot:0});
+    const vi=gb('Velocita Ideale Colpi Minuto'),tg=gb('Target Colpi Ora');
+    if(!main)o.r2++;
+    o.ore+=ore;o.pz+=pz;if(vi>0){o.id+=vi*ore;o.oi+=ore}if(tg>0){o.tg+=tg*ore;o.ot+=ore}
+    o.q[qi].ore+=ore;o.q[qi].pz+=pz;
+    // totali: i pezzi di tutte le righe, le ore e le velocità solo della Riga 1 (le ore sono condivise)
+    const T=tq[qi];T.pz+=pz;if(main){T.ore+=ore;if(vi>0){T.id+=vi*ore;T.oi+=ore}if(tg>0){T.tg+=tg*ore;T.ot+=ore}}}
+  const rows=[...m.values()].map(o=>({...o,ciclo:o.pz/o.ore,ideale:o.oi>0?o.id/o.oi:null,target:o.ot>0?o.tg/o.ot:null}));
+  rows.forEach(o=>{o.delta=o.target?o.ciclo/o.target-1:null;o.eff=o.ideale?o.ciclo/60/o.ideale:null;o.ok=o.ore>=CIC.minOre;
+    o.esito=!o.ok||o.delta==null?'scarso':o.delta>=CIC.soglia/100?'alza':o.delta<=-CIC.soglia/100?'abbassa':'conferma'});
+  return {rows:rows.sort((a,b)=>b.ore-a.ore),tq}}
+function cicYears(){const s=new Set();for(const r of ROWS){const t=ser2ms(r.v[I.DataOraInizio]);if(t!=null)s.add(new Date(t).getUTCFullYear())}return [...s].sort((a,b)=>b-a)}
+function viewCicli(){
+  const Q=cicQuarters(),{rows,tq}=cicData(Q),ok=rows.filter(x=>x.ok);
+  const sum=(a,k)=>a.reduce((p,x)=>p+x[k],0),ore=sum(tq,'ore'),pz=sum(tq,'pz');
+  const idO=sum(tq,'oi'),idS=sum(tq,'id'),tgO=sum(tq,'ot'),tgS=sum(tq,'tg');
+  const cic=ore>0?pz/ore:null,ide=idO>0?idS/idO:null,tgt=tgO>0?tgS/tgO:null;
+  const nrev=ok.filter(x=>x.esito==='alza'||x.esito==='abbassa').length;
+  // confronto tra centri di lavoro sullo stesso stampo e articolo
+  const gm=new Map();for(const x of ok){const k=x.st+'|'+x.art;if(!gm.has(k))gm.set(k,[]);gm.get(k).push(x)}
+  const conf=[...gm.values()].filter(a=>a.length>1).map(a=>{a.sort((x,y)=>y.ciclo-x.ciclo);const b=a[0],w=a[a.length-1];return {a,b,w,gap:b.ciclo/w.ciclo-1,ore:sum(a,'ore')}}).sort((x,y)=>y.gap-x.gap);
+  const mm=n=>n==null?'–':fmt(n);
+  const kp=(l,v,d='')=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
+  const yrs=cicYears();
+  let h=`<div class="card" style="margin-bottom:14px"><div class="row hd"><div><h3 class="sqw">Revisione cicli</h3><div class="note" style="margin:0">Ciclo = pezzi prodotti ÷ ore macchina · ${CIC.r2?'con Riga 2 (pezzi degli articoli aggiuntivi sulle ore della Riga 1)':'solo Riga 1'} · confronto per centro di lavoro, stampo e articolo · rispetta i filtri cliente, turno e centro di lavoro in alto (il periodo qui si sceglie per trimestri)</div></div>
+   <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+    <label class="cf">Periodo <select id="cicAnno"><option value="roll" ${CIC.anno==='roll'?'selected':''}>Ultimi 4 trimestri</option>${yrs.map(y=>`<option value="${y}" ${String(CIC.anno)===String(y)?'selected':''}>Anno ${y}</option>`).join('')}</select></label>
+    <label class="cf" title="Sotto questa soglia di ore macchina il ciclo non è considerato affidabile">Ore minime <input type="number" id="cicOre" min="0" step="4" value="${CIC.minOre}" style="width:70px"></label>
+    <label class="cf" title="Scostamento tra ciclo ottenuto e target in uso oltre il quale si propone la revisione">Soglia revisione % <input type="number" id="cicSoglia" min="0" max="50" step="1" value="${CIC.soglia}" style="width:64px"></label>
+    <label class="cf" title="Include i pezzi degli articoli aggiuntivi sullo stesso stampo (Riga 2), calcolati sulle ore macchina della Riga 1"><input type="checkbox" id="cicR2" ${CIC.r2?'checked':''}> Includi Riga 2</label>
+    <label class="cf">Mostra <select id="cicSolo"><option value="tutti" ${CIC.solo==='tutti'?'selected':''}>Tutti</option><option value="rev" ${CIC.solo==='rev'?'selected':''}>Solo da rivedere</option><option value="scarso" ${CIC.solo==='scarso'?'selected':''}>Solo dati scarsi</option></select></label></div></div></div>`;
+  if(!rows.length)return h+'<div class="card"><div class="empty">Nessun dato di produzione nei trimestri selezionati con i filtri attivi</div></div>';
+  h+=`<div class="kpis">${kp('Ciclo ottenuto',cic==null?'–':fmt(cic),'pezzi/ora · pezzi ÷ ore macchina')}${kp('Velocità ideale',ide==null?'–':fmt(ide,2),'pezzi/minuto · media pesata sulle ore')}${kp('Media ottenuta',cic==null?'–':fmt(cic/60,2),'pezzi/minuto · ciclo ÷ 60')}${kp('Target in uso',tgt==null?'–':fmt(tgt),'pezzi/ora · media pesata sulle ore')}${kp('Ottenuto su ideale',ide?pct(cic/60/ide):'–',tgt?`ottenuto su target: <b class="${cic>=tgt?'up':'down'}">${pct(cic/tgt)}</b>`:'')}${kp('Cicli da rivedere',fmt(nrev),`su ${fmt(ok.length)} combinazioni con dati sufficienti (scostamento ≥ ${CIC.soglia}%)`)}${kp('Stampi su più centri',fmt(conf.length),`${fmt(conf.filter(x=>x.gap>=CIC.soglia/100).length)} con differenza ≥ ${CIC.soglia}%`)}</div>`;
+  // andamento trimestrale
+  const tqd=tq.map((x,i)=>({l:Q[i].l+(Q[i].open?'*':''),v:x.ore>0?x.pz/x.ore:null,v2:x.ot>0?x.tg/x.ot:null,t:`${Q[i].l}${Q[i].open?' (in corso)':''}\nCiclo ${x.ore>0?fmt(x.pz/x.ore):'–'} pz/h · target ${x.ot>0?fmt(x.tg/x.ot):'–'} · ideale ${x.oi>0?fmt(x.id/x.oi,2):'–'} pz/min\nOre ${fmt(x.ore,1)} · pezzi ${fmt(x.pz)}`}));
+  h+=`<div class="grid"><div class="card"><h3 class="sqb">Ciclo ottenuto per trimestre</h3><div class="note">Colonne: pezzi/ora ottenuti (verdi se ≥ target, rosse se sotto) · linea gialla: target in uso · * = trimestre in corso</div>${chart(tqd,{kind:'bar',full:true,w:560,h:230,f:v=>fmt(v)})}</div>
+   <div class="card"><h3 class="sqw">Riepilogo trimestrale</h3><div class="note">Tutte le combinazioni selezionate</div><div class="tw"><table><tr><th>Trimestre</th><th class="n">Ore macch.</th><th class="n">Pezzi</th><th class="n">Ciclo pz/h</th><th class="n">Media pz/min</th><th class="n">Ideale pz/min</th><th class="n">Target pz/h</th><th class="n">Su ideale</th></tr>
+   ${tq.map((x,i)=>`<tr><td>${Q[i].l}${Q[i].open?' *':''}</td><td class="n">${fmt(x.ore,1)}</td><td class="n">${fmt(x.pz)}</td><td class="n"><b>${x.ore>0?fmt(x.pz/x.ore):'–'}</b></td><td class="n">${x.ore>0?fmt(x.pz/x.ore/60,2):'–'}</td><td class="n">${x.oi>0?fmt(x.id/x.oi,2):'–'}</td><td class="n">${x.ot>0?fmt(x.tg/x.ot):'–'}</td><td class="n">${x.oi>0&&x.ore>0?pct((x.pz/x.ore/60)/(x.id/x.oi)):'–'}</td></tr>`).join('')}</table></div></div></div>`;
+  // tabella principale
+  const vis=rows.filter(x=>CIC.solo==='tutti'||(CIC.solo==='rev'?(x.esito==='alza'||x.esito==='abbassa'):x.esito==='scarso'));
+  const ES={alza:['▲ Alzare','var(--good)'],abbassa:['▼ Abbassare','var(--rosso)'],conferma:['● Confermare','var(--t2)'],scarso:['Dati scarsi','#9aa1b4']};
+  h+=`<div class="card" style="margin:14px 0"><h3 class="sqb">Revisione per centro di lavoro, stampo e articolo</h3><div class="note">Stima nuovo ciclo annuo = pezzi ÷ ore macchina di tutti i trimestri selezionati (media pesata sulle ore) · colonne trimestre: verde = ciclo ≥ target, rosso = sotto · grigio = meno di ${fmt(CIC.minOre)} ore · Δ = stima rispetto al target in uso</div>
+   <div class="tw" style="max-height:560px"><table><tr><th>CDL</th><th>Stampo</th><th>Articolo</th><th class="n">Ore</th>${Q.map(x=>`<th class="n">${x.l}${x.open?' *':''}</th>`).join('')}<th class="n">Ideale pz/min</th><th class="n">Media pz/min</th><th class="n">Target in uso pz/h</th><th class="n">Su ideale</th><th class="n" style="color:var(--s1)">Stima nuovo ciclo pz/h</th><th class="n">Δ vs target</th><th>Esito</th></tr>
+   ${vis.map(x=>`<tr style="${x.ok?'':'opacity:.6'}"><td><b>${esc(x.cdl)}</b></td><td>${esc(x.st)}</td><td>${esc(x.art)}${x.r2?' <span title="Include '+fmt(x.r2)+' righe di Riga 2" style="color:#FFD60A;font-size:11px">+R2</span>':''}</td><td class="n">${fmt(x.ore,1)}</td>${x.q.map((c,i)=>{if(c.ore<=0)return '<td class="n" style="color:var(--t3)">–</td>';const v=c.pz/c.ore,col=c.ore<CIC.minOre?'#9aa1b4':x.target==null?'var(--t1)':v>=x.target?'var(--good)':'var(--rosso)';return `<td class="n" style="color:${col}" data-tip="${esc(Q[i].l+'\n'+fmt(c.ore,1)+' ore · '+fmt(c.pz)+' pezzi')}">${fmt(v)}</td>`}).join('')}
+    <td class="n">${x.ideale==null?'–':fmt(x.ideale,2)}</td><td class="n">${fmt(x.ciclo/60,2)}</td><td class="n">${mm(x.target)}</td><td class="n">${x.eff==null?'–':pct(x.eff,0)}</td><td class="n"><b>${fmt(x.ciclo)}</b></td>
+    <td class="n" style="color:${x.delta==null?'var(--t3)':x.delta>=0?'var(--good)':'var(--rosso)'}">${x.delta==null?'–':(x.delta>=0?'+':'')+fmt(x.delta*100,1)+'%'}</td><td style="color:${ES[x.esito][1]};font-weight:700;white-space:nowrap">${ES[x.esito][0]}</td></tr>`).join('')||'<tr><td colspan="14">Nessuna combinazione con questo filtro</td></tr>'}</table></div></div>`;
+  // confronto tra centri di lavoro
+  h+=`<div class="card"><h3 class="sqg">Stesso stampo e articolo su centri di lavoro diversi</h3><div class="note">Solo combinazioni con dati sufficienti su almeno due centri · ordinate per differenza tra il migliore e il peggiore</div>
+   <div class="tw" style="max-height:480px"><table><tr><th>Stampo</th><th>Articolo</th><th>Migliore</th><th>Peggiore</th><th class="n">Differenza</th><th>Tutti i centri (pezzi/ora · ore)</th></tr>
+   ${conf.map(c=>`<tr><td>${esc(c.b.st)}</td><td>${esc(c.b.art)}</td><td><b style="color:var(--good)">${esc(c.b.cdl)}</b> ${fmt(c.b.ciclo)}</td><td><b style="color:var(--rosso)">${esc(c.w.cdl)}</b> ${fmt(c.w.ciclo)}</td><td class="n"><b>+${fmt(c.gap*100,1)}%</b></td><td style="text-align:left">${c.a.map(x=>`<span style="white-space:nowrap;margin-right:14px"><b>${esc(x.cdl)}</b> ${fmt(x.ciclo)} <span style="color:var(--t3)">· ${fmt(x.ore,0)} h</span></span>`).join('')}</td></tr>`).join('')||'<tr><td colspan="6">Nessuno stampo/articolo lavorato su più centri di lavoro con dati sufficienti</td></tr>'}</table></div></div>`;
+  return h}
+function render(){
+  $('#tabs').innerHTML=[['over','Panoramica'],['fermi','Fermi macchina'],['mac','Macchine'],['prj','Progetti'],['cic','Cicli'],['dati','Dati produzione']].map(([k,l])=>`<div class="tab ${TAB===k?'on':''}" data-t="${k}"><svg class="ico" aria-hidden="true"><use href="#i-${({over:'chart',fermi:'pause',mac:'gear',prj:'layers',cic:'gauge',dati:'table'})[k]}"/></svg>${l}</div>`).join('');
+  ['over','fermi','mac','prj','cic','dati'].forEach(k=>$('#v-'+k).hidden=TAB!==k);
+  if(!ROWS.length)return;
+  buildDbDays();
+  const rows=sel();
+  if(TAB==='over')$('#v-over').innerHTML=viewOver(rows);
+  if(TAB==='fermi')$('#v-fermi').innerHTML=viewFermi(rows);
+  if(TAB==='mac')$('#v-mac').innerHTML=viewMac(rows);
+  if(TAB==='prj')$('#v-prj').innerHTML=viewPrj(rows);
+  if(TAB==='cic')$('#v-cic').innerHTML=viewCicli();
+  if(TAB==='dati')$('#v-dati').innerHTML=viewDati();
+  decorate();
+  if(TAB==='mac')zoomify($('#v-mac'));
+  syncF();
+}
+// ---------- Aspetto: icone nei riquadri KPI e schede grafici ingrandibili ----------
+const KPI_ICO=[[/quantit/i,'layers','bianco'],[/target/i,'target','giallo'],[/oee/i,'gauge','blu'],[/disponib/i,'power','verde'],[/performance/i,'bolt','verde'],[/qualit/i,'check','verde'],[/scarto/i,'scrap','rosso'],[/ore macchina/i,'clock','verde'],[/non dichiarate/i,'clock','grigio'],[/fermo/i,'pause','rosso'],[/anomalie/i,'alert','rosso'],[/cambio stampo/i,'swap','ambra']];
+function decorate(){
+  document.querySelectorAll('.kpi-app table').forEach(t=>{const hr=t.rows[0];if(!hr)return;const ths=[...hr.cells];
+    ths.forEach((th,i)=>{const x=th.textContent.trim();let col=null;
+      if(/non dichiarate/i.test(x))col='#9aa1b4';else if(/scarto|fermo|fermi/i.test(x))col='var(--rosso)';
+      if(!col)return;const idx=[i];if(ths[i+1]&&ths[i+1].textContent.trim()==='%')idx.push(i+1);
+      [...t.rows].slice(1).forEach(r=>idx.forEach(j=>{const c=r.cells[j];if(c)c.style.color=col}))})});
+  document.querySelectorAll('.kpi-app table tr').forEach(tr=>{const c=tr.cells[0];if(c&&/^Totale$/i.test(c.textContent.trim()))tr.classList.add('tot')});
+  document.querySelectorAll('.kpis').forEach(g=>{
+    const n=g.children.length;g.style.gridTemplateColumns='';const last=g.lastElementChild;if(last)last.style.gridColumn='';
+    if(n>=7){const c=Math.ceil(n/2);g.style.gridTemplateColumns=`repeat(${c},1fr)`;const vuoti=c*2-n;if(vuoti>0&&last)last.style.gridColumn=`span ${vuoti+1}`}
+    else if(n>0)g.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`});
+  document.querySelectorAll('.kpi').forEach(k=>{
+    if(k.querySelector('.ic'))return;
+    const t=(k.querySelector('.l')||{}).textContent||'',m=KPI_ICO.find(x=>x[0].test(t))||[0,'chart','verde'];
+    if(m[2]!=='verde')k.dataset.tone=m[2];
+    k.insertAdjacentHTML('afterbegin',`<svg class="ic" aria-hidden="true"><use href="#i-${m[1]}"/></svg>`)})}
+function zoomify(root){
+  const cards=[...root.querySelectorAll('.card')].filter(c=>/^(Pezzi prodotti|OEE per centro|Ore di fermo per centro)/.test(((c.querySelector('h3')||{}).textContent)||''));
+  if(!cards.length)return;
+  const g=document.createElement('div');g.className='grid zgrid';root.prepend(g);
+  cards.forEach((c,i)=>{const h=c.querySelector('h3'),b=document.createElement('div');b.className='zb';
+    [...c.children].filter(x=>x!==h).forEach(x=>b.appendChild(x));c.appendChild(b);
+    c.classList.add('zm');if(i===0)c.classList.add('larga');c.style.gridColumn='';c.style.marginBottom='';c.dataset.zoom=h.textContent;
+    c.insertAdjacentHTML('afterbegin','<span class="zbtn" title="Ingrandisci"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></span>');g.appendChild(c)})}
+function openZoom(card){
+  const d=$('#dlgZ'),b=card.querySelector('.zb');if(!b)return;
+  d.innerHTML=`<div class="dh"><b>${esc(card.dataset.zoom)}</b><span class="sp"></span><button type="button" class="btn" id="zClose">Chiudi</button></div><div class="db zbig">${b.innerHTML}</div>`;
+  d.showModal();d.appendChild($('#tip'))}
+// ---------- Edit form ----------
+let editing=null;
+const GROUPS=[['Identificazione',['CodReparto','DataOraInizio','NroTurno','CodCDL','AnnoODP','CodODP','Cliente','CodRisorsa','Riga','CodArticolo','Progressivo']],
+ ['Quantità',['QtaDaProdurre','QtaProdotta','QtaConforme','QtaNonConforme']],
+ ['Tempi e velocità',['OreMacchina','TotFermo','Ore Non Dichiarate','Target Colpi Ora','Media Colpi Ora','Velocita Ideale Colpi Minuto','Media Colpi Minuto','Check Colpi']]];
+const CALC=new Set(['QtaNonConforme','TotFermo','Ore Non Dichiarate','Media Colpi Ora','Media Colpi Minuto','Check Colpi']);
+function openForm(id){
+  editing=id?ROWS.find(r=>r.id===id):null;
+  const base=[...editing.v];
+  const causes=uniq('Fermo1').concat(...[2,3,4,5,6].map(i=>uniq('Fermo'+i)));const cl=[...new Set(causes)].sort();
+  const fld=c=>{const i=I[c],v=base[i];let inp;
+    if(c==='DataOraInizio')inp=`<input type="date" name="${i}" value="${v!=null?dstr(ser2ms(v)):''}">`;
+    else if(c==='Check Colpi')inp=`<input name="${i}" value="${esc(v)}">`;
+    else if(c==='Cliente')inp=`<input name="${i}" list="dlCli" value="${esc(v)}">`;
+    else if(c==='CodCDL')inp=`<input name="${i}" list="dlCdl" value="${esc(v)}">`;
+    else if(c==='NroTurno')inp=`<input name="${i}" value="${esc(v)}">`;
+    else if(TEXTCOLS.has(c))inp=`<input name="${i}" value="${esc(v)}">`;
+    else inp=`<input name="${i}" type="number" step="any" value="${v==null?'':Math.round(v*100)/100}">`;
+    return `<label class="${CALC.has(c)?'ro':''}">${c}${inp}</label>`};
+  $('#frm').innerHTML=`<div class="dh"><b>Scheda di produzione · Progressivo ${base[I.Progressivo]}</b><span class="sp"></span><span class="sub">sola lettura</span></div>
+   <div class="db"><fieldset disabled style="border:0;padding:0;margin:0">${GROUPS.map(([t,cs])=>`<fieldset><legend>${t}</legend><div class="fg">${cs.map(fld).join('')}</div></fieldset>`).join('')}
+   <fieldset><legend>Fermi macchina (causa e ore)</legend>${[1,2,3,4,5,6,7,8,9,10].some(n=>base[I['Fermo'+n]])?'':'<div class="sub">Nessun fermo dichiarato</div>'}${[1,2,3,4,5,6,7,8,9,10].filter(n=>base[I['Fermo'+n]]).map(n=>`<div class="fer"><input name="${I['Fermo'+n]}" list="dlFer" placeholder="Causa fermo ${n}" value="${esc(base[I['Fermo'+n]])}"><input name="${I['OreFermo'+n]}" type="number" step="any" placeholder="ore" value="${base[I['OreFermo'+n]]??''}"></div>`).join('')}</fieldset>
+   <datalist id="dlFer">${cl.map(c=>`<option>${esc(c)}`).join('')}</datalist><datalist id="dlCli">${uniq('Cliente').map(c=>`<option>${esc(c)}`).join('')}</datalist><datalist id="dlCdl">${uniq('CodCDL').map(c=>`<option>${esc(c)}`).join('')}</datalist></fieldset></div>
+   <div class="df"><button type="button" class="btn" id="fClose">Chiudi</button></div>`;
+  $('#dlg').showModal();
+}
+// ---------- Events ----------
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-t],[data-p],[data-g],[data-pg],[data-c],[data-prj],tr.cl,.zm,tr.gr,[data-fgall]');if(!t)return;
+  if(t.dataset.fgall){const g=[...document.querySelectorAll('tr.gr')].map(r=>r.dataset.fg),op=g.some(n=>!FGOPEN.has(n));FGOPEN=op?new Set(g):new Set();document.querySelectorAll('tr.gr').forEach(r=>{const o=FGOPEN.has(r.dataset.fg);r.querySelector('.chev').textContent=o?'▾':'▸'});document.querySelectorAll('tr.gc').forEach(r=>r.hidden=!FGOPEN.has(r.dataset.of));return}
+  if(t.classList.contains('gr')){const n=t.dataset.fg,o=!FGOPEN.has(n);o?FGOPEN.add(n):FGOPEN.delete(n);t.querySelector('.chev').textContent=o?'▾':'▸';document.querySelectorAll('tr.gc').forEach(r=>{if(r.dataset.of===n)r.hidden=!o});return}
+  if(t.dataset.c!==undefined){const c=t.dataset.c;if(c==='*all')F.cdls=new Set(uniq('CodCDL'));else if(c==='*none')F.cdls=new Set();else F.cdls.has(c)?F.cdls.delete(c):F.cdls.add(c);PAGE=0;render()}
+  else if(t.dataset.t){TAB=t.dataset.t;render()}
+  else if(t.dataset.p){preset(t.dataset.p);PAGE=0;render()}
+  else if(t.dataset.g){GRAN=t.dataset.g;render()}
+  else if(t.dataset.pg){PAGE+=+t.dataset.pg;render()}
+  else if(t.dataset.prj!==undefined){PRJ=PRJ===t.dataset.prj?'':t.dataset.prj;render()}
+  else if(t.classList.contains('zm'))openZoom(t);
+  else if(t.classList.contains('cl'))openForm(+t.dataset.id);
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='o1'){ONLY1=e.target.checked;PAGE=0;render();return}
+  if(e.target.id==='qs'){QS=e.target.value;PAGE=0;const p=e.target.selectionStart;$('#v-dati').innerHTML=viewDati();const q=$('#qs');q.focus();q.setSelectionRange(p,p)}});
+document.addEventListener('change',e=>{const id=e.target.id;
+  if(id==='cicAnno'){CIC.anno=e.target.value;render()}
+  else if(id==='cicOre'){CIC.minOre=Math.max(0,+e.target.value||0);render()}
+  else if(id==='cicSoglia'){CIC.soglia=Math.max(0,+e.target.value||0);render()}
+  else if(id==='cicSolo'){CIC.solo=e.target.value;render()}
+  else if(id==='cicR2'){CIC.r2=e.target.checked;render()}});
+document.addEventListener('click',e=>{
+  if(e.target.id==='fClose'){$('#dlg').close();return}
+  if(e.target.id==='zClose'){$('#dlgZ').close();return}
+});
+['fFrom','fTo'].forEach(id=>$('#'+id).addEventListener('change',e=>{F[id==='fFrom'?'from':'to']=Date.parse(e.target.value+'T00:00:00Z');F.p='';PAGE=0;render()}));
+[['fTurno','turno'],['fCli','cli']].forEach(([id,k])=>$('#'+id).addEventListener('change',e=>{F[k]=e.target.value;PAGE=0;render()}));
+$('#dlgZ').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
+$('#dlgZ').addEventListener('close',()=>document.body.appendChild($('#tip')));
+$('#dlg').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
+$('#bReset').onclick=()=>{F.turno=F.cli='';F.cdls=new Set(uniq('CodCDL'));QS='';preset('d');render()};
+window.aggiornaKpi=async()=>{const ok=await refreshAuto(true);toast(ok?'Dati aggiornati dal foglio PRODUZIONE':'Aggiornamento non riuscito')};
+// l'icona Aggiorna sta nel guscio, accanto allo schermo intero
+try{if(parent&&parent!==window&&parent.hubAzione)parent.hubAzione('Aggiorna dati',()=>window.aggiornaKpi())}catch(e){}
+refreshAuto(false);
+
+  </script>
+</body>
+</html>

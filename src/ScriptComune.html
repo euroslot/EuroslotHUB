@@ -1,0 +1,29 @@
+<script>
+    // Icona a tratto dal set in Simboli.html
+    function ICO(id) { return '<svg class="ico" aria-hidden="true"><use href="#i-' + id + '"/></svg>'; }
+
+    // Toglie le emoji dalle note scritte dalla vecchia versione (es. segni di spunta)
+    function pulisciNota(valore) { return String(valore === null || valore === undefined ? "" : valore).trim().replace(/[\u2705\u274C\u26A0\uFE0F]\s*/g, ""); }
+
+    function esc(valore) {
+      return String(valore === null || valore === undefined ? "" : valore)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function oraLocale(d) { return d.toLocaleTimeString('it-IT'); }
+
+    function messaggioErrore(err) {
+      if (err && err.message) return err.message;
+      return err ? String(err) : "errore sconosciuto";
+    }
+
+    function mostraToast(messaggio, tipo, durataMs) {
+      const contenitore = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = "toast" + (tipo ? " " + tipo : "");
+      toast.textContent = messaggio;
+      contenitore.appendChild(toast);
+      setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, durataMs || 5000);
+    }
+</script>

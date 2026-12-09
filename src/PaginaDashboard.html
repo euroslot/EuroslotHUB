@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <?!= include('Stili') ?>
+  <style>
+    /* Griglia Adattiva in altezza */
+    .grid-layout {
+      display: grid;
+      gap: 1.2vh;
+      flex: 1; 
+      width: 100%;
+      grid-template-columns: repeat(5, 1fr);
+      grid-auto-rows: minmax(0, 1fr); 
+      min-height: 0;
+      overflow: hidden; 
+    }
+
+    @media (max-width: 1200px) { .grid-layout { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 800px) { .grid-layout { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 500px) { .grid-layout { grid-template-columns: 1fr; } }
+
+    /* Card Macchina Touch-Friendly */
+    .card {
+      background-color: #161c2a; 
+      border: 1px solid #5A5A5A; 
+      border-radius: 6px;
+      padding: 1.2vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      transition: background-color 0.2s, transform 0.1s;
+      height: 100%; 
+      min-height: 0;
+      overflow: hidden;
+    }
+    .card > * { zoom: var(--fit, 1); }
+    .card:hover { background-color: #1f273a; border-color: #3CB4A5; }
+    .card:active { transform: scale(0.99); }
+
+    /* Classi di Stato: Mappa Cromatica Euroslot */
+    .stato-in-produzione { border-top: 0.8vh solid #007878 !important; } 
+    .stato-attrezzaggio { border-top: 0.8vh solid #f59e0b !important; }  
+    .stato-stampo-attrezzeria { border-top: 0.8vh solid #f97316 !important; } 
+    .stato-mancanza-op { border-top: 0.8vh solid #2F76B8 !important; }
+    .stato-guasto { border-top: 0.8vh solid #e10019 !important; }        
+    .stato-pausa { border-top: 0.8vh solid #A0A0A0 !important; }         
+    .stato-non-pianificata { border-top: 0.8vh solid #5A5A5A !important; opacity: 0.55; } 
+    .stato-benestare-cq { border-top: 0.8vh solid #8B5CF6 !important; } 
+    .stato-default { border-top: 0.8vh solid #5A5A5A !important; }       
+    
+    /* Badge Stato Interni - Configurato Testo Viola per CQ */
+    .badge { font-size: 1.1vh; font-weight: 900; padding: 3px 6px; border-radius: 4px; border: 1px solid; text-transform: uppercase; }
+    .badge-produzione { background-color: rgba(0, 120, 120, 0.2); color: #3CB4A5; border-color: #007878; }
+    .badge-attrezzaggio { background-color: rgba(245, 158, 11, 0.2); color: #f59e0b; border-color: #f59e0b; }
+    .badge-stampo-attrezzeria { background-color: rgba(249, 115, 22, 0.2); color: #f97316; border-color: #f97316; }
+    .badge-mancanza-op { background-color: rgba(47, 118, 184, 0.2); color: #2F76B8; border-color: #28367F; }
+    .badge-guasto { background-color: rgba(225, 0, 25, 0.15); color: #e10019; border-color: #e10019; }
+    .badge-pausa { background-color: rgba(160, 160, 160, 0.15); color: #DADADA; border-color: #A0A0A0; }
+    .badge-non-pianificata { background-color: rgba(90, 90, 90, 0.2); color: #A0A0A0; border-color: #5A5A5A; }
+    .badge-benestare-cq { background-color: rgba(139, 92, 246, 0.2); color: #a78bfa; border-color: #8B5CF6; } 
+    .badge-default { background-color: rgba(90, 90, 90, 0.15); color: #A0A0A0; border-color: #5A5A5A; }
+    /* Dettagli interni Card */
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
+    .card-id { font-size: 26px; font-weight: 900; color: #ffffff; letter-spacing: 0.5px; line-height: 1; }
+    .card-desc { font-size: 11px; color: #A0A0A0; font-weight: 600; margin-bottom: 0.6vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; }
+    
+    .odp-box { background-color: rgba(0, 0, 0, 0.25); padding: 0.8vh; border-radius: 4px; border: 1px solid #5A5A5A; }
+    .odp-row { display: flex; justify-content: space-between; font-size: 1.2vh; margin-bottom: 0.3vh; }
+    .odp-label { color: #A0A0A0; font-weight: 500; }
+    .odp-val { font-family: "Montserrat", sans-serif; color: #ffffff; font-weight: 700; }
+    .stampo-val { color: #3CB4A5; font-weight: 700; }
+    
+    .progress-container { margin-top: 0.4vh; }
+
+    .progress-bar-bg { 
+      width: 100%; 
+      background-color: #5A5A5A; 
+      height: 1.8vh; 
+      border-radius: 3px; 
+      overflow: hidden; 
+      margin-top: 4px; 
+      position: relative; 
+    }
+    .progress-bar-fill { 
+      background-color: #007878; 
+      height: 100%; 
+      transition: width 0.3s ease; 
+    }
+    .progress-text-centered {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1vh;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8); 
+      pointer-events: none; 
+      font-family: "Montserrat", sans-serif;
+    }
+
+    .card-footer { margin-top: 0.4vh; border-top: 1px solid rgba(160, 160, 160, 0.3); padding-top: 0.4vh; }
+    .hours-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; text-align: center; font-size: 1.1vh; margin-bottom: 0.4vh; }
+    .hour-block { background-color: #0d111a; padding: 3px; border-radius: 4px; border: 1px solid #5A5A5A; }
+    .h-label { color: #A0A0A0; display: block; font-size: 0.9vh; font-weight: 700; }
+    .h-prod { color: #3CB4A5; font-weight: 700; }
+    .h-fermo { color: #e10019; font-weight: 700; }
+    .h-stima { color: #2F76B8; font-weight: 700; }
+    
+    .operator-box { background-color: rgba(40, 54, 127, 0.15); padding: 5px; border-radius: 4px; border: 1px solid rgba(47, 118, 184, 0.4); }
+    .op-label { color: #2F76B8; font-size: 0.9vh; text-transform: uppercase; font-weight: 700; display: block; letter-spacing: 0.5px; }
+    .op-name { color: #ffffff; font-size: 1.3vh; font-weight: 700; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* PULSANTI CQ CARD */
+    .cq-actions-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .btn-cq-card {
+      font-family: "Montserrat", sans-serif;
+      font-size: 1.1vh;
+      font-weight: 800;
+      padding: 1.2vh 0.5vh;
+      border-radius: 4px;
+      cursor: pointer;
+      text-transform: uppercase;
+      border: none;
+      text-align: center;
+      transition: opacity 0.2s;
+    }
+    .btn-cq-card:hover { opacity: 0.9; }
+    .btn-cq-approvato { background-color: #3CB4A5; color: #ffffff; }
+    .btn-cq-nonapprovato { background-color: #e10019; color: #ffffff; }
+    /* Testo Scorrevole Note Avvisi */
+    .ticker-wrap { width: 100%; background-color: rgba(225, 0, 25, 0.08); border: 1px solid rgba(225, 0, 25, 0.3); border-radius: 4px; overflow: hidden; white-space: nowrap; padding: 4px 0; flex-shrink: 0; }
+    .ticker-text { display: inline-block; padding-left: 100%; animation: ticker 14s linear infinite; font-size: 11px; font-weight: 700; color: #ffffff; }
+    @keyframes ticker { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-100%, 0, 0); } }
+    /* Barra Avviso Globale Inferiore */
+    .global-footer-ticker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: #161c2a;
+      border: 1px solid #3CB4A5;
+      border-left: 6px solid #3CB4A5;
+      border-radius: 6px;
+      padding: 0.6vh 1.2vh;
+      margin-top: 1.2vh;
+      flex-shrink: 0;
+      height: 4.5vh;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.4);
+    }
+    .global-ticker-track {
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      margin-right: 15px;
+    }
+    .global-ticker-text {
+      display: inline-block;
+      padding-left: 100%;
+      animation: ticker 22s linear infinite;
+      font-size: 1.8vh;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.5px;
+    }
+    .global-ticker-placeholder {
+      font-size: 1.4vh;
+      font-weight: 600;
+      color: #A0A0A0;
+      font-style: italic;
+    }
+    .btn-edit-ticker {
+      background-color: #28367F;
+      border: 1px solid #2F76B8;
+      color: #ffffff;
+      font-family: "Montserrat", sans-serif;
+      font-size: 1.1vh;
+      font-weight: 700;
+      padding: 0.6vh 1.2vh;
+      border-radius: 4px;
+      cursor: pointer;
+      text-transform: uppercase;
+      flex-shrink: 0;
+      transition: background-color 0.2s, border-color 0.2s;
+    }
+    .btn-edit-ticker:hover {
+      background-color: #1e2a61;
+      border-color: #3CB4A5;
+    }
+    #sync-status { font-size: 1.1vh; font-weight: 700; color: #A0A0A0; text-align: right; min-width: 190px; text-transform: uppercase; letter-spacing: 0.5px; }
+    #sync-status.ok { color: #3CB4A5; }
+    #sync-status.saving { color: #f59e0b; }
+    #sync-status.err { color: #e10019; }
+    /* Turno in corso / impianto chiuso (da Calendario) */
+    #turno-info { font-size: 1.2vh; font-weight: 800; text-align: right; text-transform: uppercase; letter-spacing: 0.5px; white-space: pre-line; line-height: 1.35; min-width: 150px; color: #A0A0A0; }
+    #turno-info.aperto { color: #3CB4A5; }
+    #turno-info.chiuso { color: #f59e0b; }
+    .grid-layout.chiuso .card { opacity: 0.55; }
+
+    /* Intestazione compatta: titolo, turno, stato, due pulsanti e orologio devono stare su una riga */
+    .header-right { gap: 18px; flex-shrink: 0; padding-right: 38px; }
+    .header-left { min-width: 0; }
+    .btn-reset-turno { white-space: nowrap; padding: 1vh 1.5vh; }
+    #sync-status { min-width: 140px; }
+    #turno-info { min-width: 110px; }
+    #clock { min-width: 120px; }
+    /* Menu a tendina con la navigazione dell'HUB (non occupa spazio alle schede) */
+    body.schermo-intero .logo-euroslot { height: 5vh; width: calc(5vh * 2.246); }
+    .hub-menu { display: none; position: fixed; top: calc(5px + 8.5vh); right: 1vh; z-index: 120; background-color: #161c2a; border: 1px solid #3CB4A5; border-radius: 6px; padding: 10px; box-shadow: 0 12px 30px rgba(0,0,0,0.6); min-width: 280px; }
+    .hub-menu.aperto { display: block; }
+    .hub-menu .hub-nav { flex-direction: column; align-items: stretch; margin: 0; gap: 8px; font-size: max(14px, 1.6vh); }
+    .hub-menu .hub-nav a { padding: 1.1vh 1.6vh; }
+    .hub-menu .hub-nav .hub-spazio { display: none; }
+  </style>
+</head>
+<body class="schermo-intero">
+  <?!= include('Simboli') ?>
+
+  <header>
+    <div class="header-left">
+      <div class="logo-container">
+        <svg class="logo-euroslot" role="img" aria-label="Euroslot"><use href="#logo-euroslot"/></svg>
+        <div style="display: flex; flex-direction: column;">
+          <h1><?= cfg.titoloDashboard ?></h1>
+          <p><?= cfg.sottotitoloDashboard ?></p>
+        </div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div id="turno-info"></div>
+      <div id="sync-status">● In avvio…</div>
+      <button onclick="apriEventi()" class="btn-reset-turno"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg> Eventi</button>
+      <button onclick="toggleMenuHub(event)" class="btn-reset-turno" aria-haspopup="true"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg> Menu</button>
+      <button onclick="apriModalReset()" class="btn-reset-turno">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+        Reset Cambio Turno
+      </button>
+      <p id="clock">00:00:00</p>
+    </div>
+  </header>
+  <div id="hub-menu" class="hub-menu"><?!= nav ?></div>
+
+  <div id="banner" class="banner"></div>
+
+  <main id="grid-container" class="grid-layout">
+    <div class="loader">Sincronizzazione registri locali ed esterni (OdP)...</div>
+  </main>
+
+  <!-- Barra Inferiore Testo Scorrevole Editabile -->
+  <footer class="global-footer-ticker">
+    <div id="global-ticker-display" class="global-ticker-track">
+      <span class="global-ticker-placeholder">Nessun comunicato di reparto attivo...</span>
+    </div>
+    <button onclick="apriModalAvvisoGlobale()" class="btn-edit-ticker"><svg class="ico" aria-hidden="true"><use href="#i-pencil"/></svg> Modifica Avviso</button>
+  </footer>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Modale 6: Modifica Avviso Scorrevole Reparto -->
+  <div id="global-ticker-modal" class="modal-overlay" style="z-index: 90;">
+    <div class="modal-content" style="max-width: 650px;">
+      <div class="modal-header">
+        <div class="modal-title" style="color: #3CB4A5; font-size: 24px;"><svg class="ico" aria-hidden="true"><use href="#i-megaphone"/></svg> COMUNICATO REPARTO</div>
+        <button onclick="chiudiModalAvvisoGlobale()" class="btn-close">X ANNULLA</button>
+      </div>
+      <p style="font-size: 14px; color: #DADADA; margin-bottom: 16px;">
+        Inserisci il messaggio scorrevole da visualizzare nella barra inferiore su tutti i monitor (lascia vuoto per nascondere il testo):
+      </p>
+      <div class="form-group">
+        <input type="text" id="input-avviso-globale" maxlength="300" placeholder="Es. Riunione sicurezza ore 14:00 - Attenzione bancali corridoio B..." class="form-input">
+      </div>
+      <div class="stati-grid">
+        <button onclick="confermaSalvataggioAvvisoGlobale()" class="btn-confirm-action" style="background-color: #007878; font-size: 16px; padding: 16px;">SALVA E PUBBLICA</button>
+        <button onclick="svuotaAvvisoGlobale()" class="btn-cancel-action" style="background-color: #e10019; color: #fff; font-size: 16px; padding: 16px;">RIMUOVI TESTO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale 1: Pannello di Controllo Singolo Impianto -->
+  <div id="control-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <div id="modal-mach-name" class="modal-title">---</div>
+          <div id="modal-mach-id" class="modal-subtitle">ID REGISTRO: --</div>
+        </div>
+        <button onclick="closeModal()" class="btn-close">X ANNULLA</button>
+      </div>
+
+      <input type="hidden" id="selected-id">
+
+      <div class="form-group">
+        <label class="form-label">Operatore Assegnato:</label>
+        <select id="select-operator" class="form-select"></select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Annotazioni / Note Rapide:</label>
+        <input type="text" id="modal-note" placeholder="Es. Attenzione scarti, Stampo difettoso..." class="form-input">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Imposta Nuovo Stato Impianto:</label>
+        <div id="stati-buttons-container" class="stati-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale 2: Finestra di Conferma Azzeramento Interna -->
+  <div id="reset-confirm-modal" class="modal-overlay">
+    <div class="modal-content" style="max-width: 650px; text-align: center;">
+      <div class="modal-header" style="justify-content: center; border-bottom: none; margin-bottom: 12px;">
+        <div class="modal-title" style="color: #e10019;"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg> CONFERMA AZZERAMENTO</div>
+      </div>
+      <p style="font-size: 20px; color: #DADADA; line-height: 1.5; margin-bottom: 32px; font-weight: 500;">
+        Sei sicuro di voler rimuovere gli operatori assegnati a <b>TUTTE</b> le macchine del reparto per il cambio turno?
+      </p>
+      <div class="stati-grid">
+        <button onclick="eseguiResetUniversale()" class="btn-confirm-action">SI, AZZERA REPARTO</button>
+        <button onclick="chiudiModalReset()" class="btn-cancel-action">NO, ANNULLA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale 3: Richiesta Invio Email Segnalazione (Sì/No/Annulla) -->
+  <div id="email-ask-modal" class="modal-overlay" style="z-index: 60;">
+    <div class="modal-content" style="max-width: 550px; text-align: center;">
+      <div class="modal-header" style="justify-content: center; border-bottom: none; margin-bottom: 12px;">
+        <div class="modal-title" style="color: #f59e0b;"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg> INVIARE SEGNALAZIONE EMAIL?</div>
+      </div>
+      <p style="font-size: 16px; color: #DADADA; line-height: 1.5; margin-bottom: 24px;">
+        L'impianto sta entrando in uno stato di guasto. Desideri inviare una notifica email immediata ai responsabili?
+      </p>
+      <div class="stati-grid">
+        <button onclick="apriComposizioneEmail()" class="btn-confirm-action" style="background-color: #007878;">SI, PROCEDI</button>
+        <button onclick="salvaGuastoSenzaEmail()" class="btn-cancel-action">NO, SOLO SALVA</button>
+        <button onclick="annullaGuasto()" class="btn-cancel-action" style="grid-column: 1 / -1; font-size: 16px; padding: 14px; background-color: transparent; border: 2px solid #5A5A5A;">ANNULLA (NON IMPOSTARE IL GUASTO)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale 4: Composizione e Conferma Note Notifica Guasto Euroslot -->
+  <div id="email-compose-modal" class="modal-overlay" style="z-index: 70;">
+    <div class="modal-content" style="max-width: 650px;">
+      <div class="modal-header">
+        <div class="modal-title" style="color: #3CB4A5;">Componi Notifica Guasto</div>
+        <button onclick="chiudiComposizioneEmail()" class="btn-close">X CHIUDI</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Oggetto Email:</label>
+        <input type="text" id="email-subject" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Testo / Dettagli dell'Anomalia Riscontrata:</label>
+        <textarea id="email-body" rows="4" class="form-input" style="font-family:'Montserrat'; resize:none; height:12vh;"></textarea>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr; margin-top: 10px;">
+        <button onclick="eseguiSalvataggioConEmail()" class="btn-confirm-action" style="background-color: #28367F; border: 1px solid #2F76B8; padding: 18px;">
+          <svg class="ico" aria-hidden="true"><use href="#i-send"/></svg> Invia notifica e salva
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale 5: Mancato benestare CQ (motivazione + email facoltativa) -->
+  <div id="cq-rifiuto-modal" class="modal-overlay" style="z-index: 80;">
+    <div class="modal-content" style="max-width: 680px; max-height: 94vh; overflow-y: auto;">
+      <div class="modal-header" style="border-bottom: 1px solid #5A5A5A; padding-bottom: 12px; margin-bottom: 14px;">
+        <div class="modal-title" style="color: #e10019; font-size: 24px;"><svg class="ico" aria-hidden="true"><use href="#i-flask"/></svg> BENESTARE CQ NON APPROVATO</div>
+      </div>
+      <p style="font-size: 14px; color: #DADADA; margin-bottom: 14px;">
+        Impianto <b id="cq-modal-mach-display">--</b> non approvato. Il motivo è obbligatorio. Per inviare l'email compila anche codice articolo, impianto e operatore di qualità: i dati della card non vengono usati perché potrebbero riferirsi allo stampo precedente.
+      </p>
+      <input type="hidden" id="cq-modal-id">
+      <input type="hidden" id="cq-modal-stato">
+      <input type="hidden" id="cq-modal-operatore">
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label class="form-label">Motivo del mancato benestare *</label>
+        <input type="text" id="cq-modal-input-nota" placeholder="Es. Tolleranze fuori quota, Bave stampo..." class="form-input" style="border-color: #e10019;" oninput="aggiornaPulsantiCQ()">
+        <div id="cq-modal-errore" class="form-errore">È obbligatorio inserire una motivazione se non viene approvato.</div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+        <div>
+          <label class="form-label">Codice articolo *</label>
+          <input type="text" id="cq-modal-articolo" maxlength="40" autocomplete="off" placeholder="Es. 12345-A" class="form-input" style="text-transform: uppercase;" oninput="aggiornaPulsantiCQ()">
+        </div>
+        <div>
+          <label class="form-label">Impianto *</label>
+          <input type="text" id="cq-modal-impianto" maxlength="40" autocomplete="off" class="form-input" style="text-transform: uppercase;" oninput="aggiornaPulsantiCQ()">
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label class="form-label">Operatore di qualità *</label>
+        <select id="cq-modal-opq" class="form-input" onchange="aggiornaPulsantiCQ()"></select>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px;">
+        <div><label class="form-label">Reparto (automatico)</label><div class="form-input" style="color: #A0A0A0; border-style: dashed;"><?= cfg.nome ?></div></div>
+        <div><label class="form-label">Data e ora (automatiche)</label><div id="cq-modal-datetime" class="form-input" style="color: #A0A0A0; border-style: dashed;">--</div></div>
+      </div>
+      <div id="cq-modal-hint" style="font-size: 13px; color: #A0A0A0; margin-bottom: 16px;">Senza questi dati l'email non può essere inviata: il benestare viene solo registrato.</div>
+      <div class="stati-grid">
+        <button id="cq-btn-email" onclick="salvaRifiutoCQInterno(true)" class="btn-confirm-action" style="background-color: #28367F; border: 1px solid #2F76B8; font-size: 15px; padding: 16px;"><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg> REGISTRA E INVIA EMAIL</button>
+        <button id="cq-btn-salva" onclick="salvaRifiutoCQInterno(false)" class="btn-confirm-action" style="background-color: #e10019; font-size: 15px; padding: 16px;">SOLO REGISTRA</button>
+        <button onclick="chiudiRifiutoCQInterno()" class="btn-cancel-action" style="grid-column: 1 / -1; font-size: 15px; padding: 14px;">ANNULLA (NON REGISTRARE)</button>
+      </div>
+    </div>
+  </div>
+
+  <?!= include('PannelloEventi') ?>
+  <?!= include('ScriptComune') ?>
+  <script>
+    const REPARTO = <?!= repartoJson ?>;
+    let datiLocales = { macchine: [], stati: [], operatori: [], operatoriQualita: [], avvisoGlobale: "", odpOk: true };
+
+    // Stato della sincronizzazione
+    const INTERVALLO_POLL_MS = 10000;
+    const SOGLIA_FALLIMENTI = 2;          // dopo 2 tentativi falliti (~20 s) si segnala "offline"
+    let timerPoll = null;
+    let pollInCorso = false;
+    let richiestaPending = false;
+    let salvataggioInCorso = false;
+    let fallimentiConsecutivi = 0;
+    let ultimoAggiornamentoOk = null;
+    let datiRicevuti = false;
+    let ultimoHash = null;
+    let statoTemporaneoGuasto = "";
+
+    /* ---------- Menu HUB ---------- */
+    function toggleMenuHub(ev) {
+      if (ev) ev.stopPropagation();
+      document.getElementById("hub-menu").classList.toggle("aperto");
+    }
+    document.addEventListener("click", ev => {
+      const m = document.getElementById("hub-menu");
+      if (m && m.classList.contains("aperto") && !m.contains(ev.target)) m.classList.remove("aperto");
+    });
+
+    /* ---------- Avvio e polling ---------- */
+
+    document.addEventListener("DOMContentLoaded", () => {
+      setInterval(() => { document.getElementById('clock').innerText = new Date().toLocaleTimeString('it-IT'); }, 1000);
+
+      // Un solo listener per tutte le schede: nessun dato finisce dentro attributi onclick
+      document.getElementById("grid-container").addEventListener("click", gestisciClickGriglia);
+
+      aggiornaPannello();
+    });
+
+    function pianificaProssimoPoll() {
+      clearTimeout(timerPoll);
+      timerPoll = setTimeout(aggiornaPannello, INTERVALLO_POLL_MS);
+    }
+
+    function aggiornaPannello() {
+      clearTimeout(timerPoll);
+      if (pollInCorso) { richiestaPending = true; return; }
+      pollInCorso = true;
+
+      google.script.run
+        .withSuccessHandler(data => {
+          pollInCorso = false;
+          // Risposta potenzialmente vecchia rispetto a un salvataggio: la scarto e rileggo
+          if (salvataggioInCorso) { richiestaPending = false; pianificaProssimoPoll(); return; }
+          if (richiestaPending) { richiestaPending = false; aggiornaPannello(); return; }
+
+          fallimentiConsecutivi = 0;
+          ultimoAggiornamentoOk = new Date();
+          datiRicevuti = true;
+          renderDashboard(data);
+          aggiornaStatoConnessione();
+          pianificaProssimoPoll();
+        })
+        .withFailureHandler(err => {
+          pollInCorso = false;
+          richiestaPending = false;
+          fallimentiConsecutivi++;
+          console.error("Errore chiamata server:", err);
+          if (!datiRicevuti) {
+            const loader = document.querySelector("#grid-container .loader");
+            if (loader) loader.textContent = "Impossibile contattare il server. Nuovo tentativo in corso...";
+          }
+          aggiornaStatoConnessione();
+          pianificaProssimoPoll();
+        })
+        .getDashboard(REPARTO);
+    }
+
+    function aggiornaIndicatoreTurno() {
+      const el = document.getElementById("turno-info");
+      const griglia = document.getElementById("grid-container");
+      const cal = datiLocales.calendario;
+      griglia.classList.remove("chiuso");
+      if (!cal) { el.className = ""; el.textContent = ""; return; }
+      if (cal.ok !== true) { el.className = ""; el.textContent = "Turno: n.d."; return; }
+      if (cal.aperto) {
+        el.className = "aperto";
+        el.textContent = "Turno " + cal.turno + "\n" + cal.oraInizio + " – " + cal.oraFine;
+      } else {
+        el.className = "chiuso";
+        el.textContent = "Impianto chiuso" + (cal.prossimaApertura ? "\nRiapre " + cal.prossimaApertura : "");
+        griglia.classList.add("chiuso");
+      }
+    }
+
+    function aggiornaStatoConnessione() {
+      aggiornaIndicatoreTurno();
+      const st = document.getElementById("sync-status");
+      const banner = document.getElementById("banner");
+      const offline = fallimentiConsecutivi >= SOGLIA_FALLIMENTI;
+
+      if (salvataggioInCorso) {
+        st.className = "saving"; st.textContent = "● Salvataggio…";
+      } else if (offline) {
+        st.className = "err"; st.textContent = "● OFFLINE";
+      } else if (ultimoAggiornamentoOk) {
+        st.className = "ok"; st.textContent = "● Aggiornato " + oraLocale(ultimoAggiornamentoOk);
+      } else {
+        st.className = ""; st.textContent = "● In avvio…";
+      }
+
+      if (offline) {
+        banner.className = "banner";
+        banner.textContent = "Collegamento al server assente: i dati mostrati NON sono aggiornati" +
+          (ultimoAggiornamentoOk ? " (ultimo aggiornamento " + oraLocale(ultimoAggiornamentoOk) + ")" : "") +
+          ". Nuovo tentativo in corso…";
+        banner.style.display = "block";
+      } else {
+        const avvisi = [];
+        if (datiLocales.odpOk === false) avvisi.push("File OdP esterno non raggiungibile: pezzi, ore e stime non sono disponibili.");
+        if (datiLocales.calendario && datiLocales.calendario.ok === false) avvisi.push("Calendario turni non leggibile: apertura impianti non verificata.");
+        if (avvisi.length > 0) {
+          banner.className = "banner warn";
+          banner.textContent = avvisi.join("  ·  ");
+          banner.style.display = "block";
+        } else {
+          banner.style.display = "none";
+        }
+      }
+    }
+
+    /* ---------- Classificazione stato (unica fonte per colori, badge e riquadri) ---------- */
+
+    function classificaStato(m) {
+      const stato = m.stato ? m.stato.toString().trim().toLowerCase() : "";
+      const operatore = m.operatore ? m.operatore.toString().trim().toLowerCase() : "";
+      const etichettaReale = m.stato ? m.stato.toString().trim() : "";
+
+      if (stato === "" || stato === "non pianificata" || stato === "non pianificato") {
+        return { tipo: "nonpianificata", cls: "stato-non-pianificata", badge: "badge-non-pianificata", label: "NON PIANIF.", stato };
+      }
+      if (stato.includes("benestare cq") || stato.includes("benestare c.q.")) {
+        return { tipo: "cq", cls: "stato-benestare-cq", badge: "badge-benestare-cq", label: "BENESTARE CQ", stato };
+      }
+      if (stato.includes("guasto") || stato.includes("fermo")) {
+        return { tipo: "guasto", cls: "stato-guasto", badge: "badge-guasto", label: etichettaReale, stato };
+      }
+      if (stato.includes("pausa")) {
+        return { tipo: "pausa", cls: "stato-pausa", badge: "badge-pausa", label: etichettaReale, stato };
+      }
+      if (stato.includes("attrezzeria")) {
+        return { tipo: "attrezzeria", cls: "stato-stampo-attrezzeria", badge: "badge-stampo-attrezzeria", label: "STAMPO IN ATTR.", stato };
+      }
+      if (stato.includes("attrezzaggio")) {
+        return { tipo: "attrezzaggio", cls: "stato-attrezzaggio", badge: "badge-attrezzaggio", label: etichettaReale, stato };
+      }
+      if (stato.includes("mancanza personale") || stato.includes("mancanza operatore") || stato.includes("mancanza op")) {
+        return { tipo: "mancanza", cls: "stato-mancanza-op", badge: "badge-mancanza-op", label: etichettaReale, stato };
+      }
+      // Macchina attiva senza operatore e senza causale: è sempre mancanza personale
+      if (operatore === "non assegnato" && stato.includes("produzione")) {
+        return { tipo: "mancanza", cls: "stato-mancanza-op", badge: "badge-mancanza-op", label: "MANCANZA PERSONALE", stato };
+      }
+      if (stato.includes("produzione")) {
+        return { tipo: "produzione", cls: "stato-in-produzione", badge: "badge-produzione", label: etichettaReale, stato };
+      }
+      return { tipo: "default", cls: "stato-default", badge: "badge-default", label: etichettaReale, stato };
+    }
+
+    /* ---------- Rendering ---------- */
+
+    function aggiornaTicker(avviso) {
+      const tickerDisplay = document.getElementById("global-ticker-display");
+      if (avviso && avviso.trim() !== "") {
+        // Non riavvia l'animazione se il testo non è cambiato
+        if (tickerDisplay.getAttribute("data-current-text") !== avviso) {
+          tickerDisplay.setAttribute("data-current-text", avviso);
+          tickerDisplay.innerHTML = "";
+          const div = document.createElement("div");
+          div.className = "global-ticker-text";
+          div.innerHTML = ICO("megaphone") + " COMUNICATO: " + esc(avviso);
+          tickerDisplay.appendChild(div);
+        }
+      } else {
+        tickerDisplay.removeAttribute("data-current-text");
+        tickerDisplay.innerHTML = `<span class="global-ticker-placeholder">Nessun comunicato di reparto attivo...</span>`;
+      }
+    }
+
+    function renderDashboard(data) {
+      if (!data) return;
+      datiLocales = data;
+
+      // Se non è cambiato nulla non tocco il DOM: niente sfarfallio e le scritte scorrevoli non ripartono
+      const hash = JSON.stringify([data.macchine, data.stati, data.operatori, data.operatoriQualita, data.avvisoGlobale, data.odpOk]);
+      if (hash === ultimoHash) return;
+      ultimoHash = hash;
+
+      aggiornaTicker(data.avvisoGlobale);
+
+      const container = document.getElementById("grid-container");
+      container.innerHTML = "";
+
+      if (!data.macchine || data.macchine.length === 0) {
+        container.innerHTML = `<div class="loader">Nessuna macchina configurata nel foglio "Macchine".</div>`;
+        return;
+      }
+
+      data.macchine.forEach(m => {
+        const c = classificaStato(m);
+
+        let percentuale = 0;
+        if (m.odp && m.odp.qtaRichiesta > 0) {
+          percentuale = Math.min(100, Math.round((m.odp.qtaProcessata / m.odp.qtaRichiesta) * 100));
+        }
+
+        let mediaOraria = 0;
+        if (m.odp) {
+          const oreProd = Number(m.odp.oreProduzione) || 0;
+          const pezziProd = Number(m.odp.qtaProcessata) || 0;
+          if (oreProd > 0) mediaOraria = Math.round((pezziProd / oreProd) * 10) / 10;
+        }
+
+        let htmlNotaScorrevole = "";
+        if (m.note && m.note.toString().trim() !== "") {
+          htmlNotaScorrevole = `
+            <div class="ticker-wrap" style="margin-top: 0.6vh; margin-bottom: 0;">
+              <div class="ticker-text">${ICO('pin')} AVVISO: ${esc(pulisciNota(m.note))}</div>
+            </div>
+          `;
+        }
+        const notaConfronto = m.note ? m.note.toString().trim().toLowerCase() : "";
+
+        let contenutoOdpBox = "";
+        let oreProdVisibili = m.odp ? (m.odp.oreProduzione || '0') : '0';
+        let oreFermoVisibili = m.odp ? (m.odp.oreFermo || '0') : '0';
+        let stimaVisibile = m.odp ? (m.odp.stimaTermine || '0') : '0';
+
+        if (c.tipo === "nonpianificata") {
+          contenutoOdpBox = `
+            <div class="odp-box" style="display: flex; align-items: center; justify-content: center; height: 11vh; text-align: center; border-color: rgba(90, 90, 90, 0.4); background-color: rgba(0, 0, 0, 0.1);">
+              <span style="color: #A0A0A0; font-size: 1.3vh; font-weight: 700; text-transform: uppercase;">
+                Impianto Fuori Turno<br>Non Pianificato
+              </span>
+            </div>
+          `;
+          oreProdVisibili = oreFermoVisibili = stimaVisibile = "- ";
+        }
+        else if (c.tipo === "attrezzaggio") {
+          contenutoOdpBox = `
+            <div class="odp-box" style="display: flex; flex-direction: column; justify-content: center; min-height: 11vh; text-align: center; border-color: rgba(245, 158, 11, 0.4); background-color: rgba(245, 158, 11, 0.03); padding: 0.8vh;">
+              <span style="color: #f59e0b; font-size: 1.3vh; font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 4px; display: block;">
+                ${ICO('alert')} Impianto in fase<br>di Attrezzaggio
+              </span>
+              ${htmlNotaScorrevole}
+            </div>
+          `;
+          oreProdVisibili = oreFermoVisibili = stimaVisibile = "- ";
+        }
+        else if (c.tipo === "cq") {
+          if (notaConfronto.includes("cq approvato")) {
+            contenutoOdpBox = `
+              <div class="odp-box" style="display: flex; flex-direction: column; justify-content: center; min-height: 11vh; border-color: rgba(60, 180, 165, 0.4); background-color: rgba(60, 180, 165, 0.03); padding: 0.8vh; text-align: center;">
+                <span style="color: #3CB4A5; font-size: 1.3vh; font-weight: 900; text-transform: uppercase; display: block;">
+                  ${ICO('check')} BENESTARE CQ CONFERMATO
+                </span>
+                <span style="color: #A0A0A0; font-size: 1.1vh; font-weight: 500; margin-top: 4px; display: block;">
+                  In attesa di sblocco Capoturno
+                </span>
+                ${htmlNotaScorrevole}
+              </div>
+            `;
+          } else {
+            contenutoOdpBox = `
+              <div class="odp-box" style="display: flex; flex-direction: column; justify-content: center; min-height: 11vh; border-color: rgba(139, 92, 246, 0.4); background-color: rgba(139, 92, 246, 0.03); padding: 0.8vh;">
+                <span style="color: #a78bfa; font-size: 1.2vh; font-weight: 800; text-align: center; text-transform: uppercase; display: block;">
+                  ${ICO('flask')} Attesa Benestare CQ
+                </span>
+                <div class="cq-actions-container">
+                  <button class="btn-cq-card btn-cq-approvato" data-azione="cq-ok">Approvato</button>
+                  <button class="btn-cq-card btn-cq-nonapprovato" data-azione="cq-ko">Non Appr.</button>
+                </div>
+                ${htmlNotaScorrevole}
+              </div>
+            `;
+          }
+          oreProdVisibili = oreFermoVisibili = stimaVisibile = "- ";
+        }
+        else {
+          let coloreBarra = "#007878";
+          let stileTestoPercentuale = "";
+          if (c.tipo === "attrezzeria") coloreBarra = "#f97316";
+          else if (c.tipo === "guasto") coloreBarra = "#e10019";
+          else if (c.tipo === "mancanza") coloreBarra = "#2F76B8";
+
+          const isAttrezzeria = c.tipo === "attrezzeria";
+          contenutoOdpBox = `
+            <div class="odp-box" ${isAttrezzeria ? 'style="border-color: rgba(249, 115, 22, 0.4); background-color: rgba(249, 115, 22, 0.02);"' : ''}>
+              <div class="odp-row"><span class="odp-label">OdP / Cliente:</span><span class="odp-val">${esc(m.odp ? m.odp.odp : "-")} / ${esc(m.odp ? m.odp.cliente : "-")}</span></div>
+              <div class="odp-row"><span class="odp-label">Stampo:</span><span class="stampo-val" ${isAttrezzeria ? 'style="color: #f97316;"' : ''}>${esc(m.odp ? m.odp.stampo : "-")}</span></div>
+              <div class="odp-row" style="border-top: 1px dashed #5A5A5A; padding-top: 4px; margin-top: 4px;">
+                <span class="odp-label">Cadenza Reale:</span>
+                <span class="odp-val" style="color: #3CB4A5;">${mediaOraria} <span style="font-size:10px; color:#A0A0A0;">pz/h</span></span>
+              </div>
+
+              <div class="progress-container">
+                <div class="odp-row" style="margin-bottom:2px;"><span class="odp-label">Pezzi:</span><span class="odp-val"><b style="color:#3CB4A5;">${esc(m.odp ? m.odp.qtaProcessata : 0)}</b> / ${esc(m.odp ? m.odp.qtaRichiesta : 0)}</span></div>
+                <div class="progress-bar-bg">
+                  <div class="progress-bar-fill" style="width: ${percentuale}%; background-color: ${coloreBarra};"></div>
+                  <div class="progress-text-centered" style="${stileTestoPercentuale}">${percentuale}%</div>
+                </div>
+              </div>
+
+              ${htmlNotaScorrevole}
+            </div>
+          `;
+          oreProdVisibili += "h";
+          oreFermoVisibili += "h";
+          stimaVisibile += "h";
+        }
+
+        const div = document.createElement("div");
+        div.className = `card ${c.cls}`;
+        div.dataset.id = m.id;
+
+        div.innerHTML = `
+          <div>
+            <div class="card-header">
+              <span class="card-id">${esc(m.id)}</span>
+              <span class="badge ${c.badge}">${esc(c.label)}</span>
+            </div>
+            <p class="card-desc">${esc(m.descrizione)}</p>
+            ${contenutoOdpBox}
+          </div>
+          <div class="card-footer">
+            <div class="hours-grid">
+              <div class="hour-block"><span class="h-label">H_PROD</span><span class="h-prod">${esc(oreProdVisibili)}</span></div>
+              <div class="hour-block"><span class="h-label">H_FERMO</span><span class="h-fermo">${esc(oreFermoVisibili)}</span></div>
+              <div class="hour-block"><span class="h-label">STIMA_H</span><span class="h-stima">${esc(stimaVisibile)}</span></div>
+            </div>
+            <div class="operator-box">
+              <span class="op-label">Operatore Assegnato</span>
+              <span class="op-name">${esc(m.operatore)}</span>
+            </div>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+      adattaCard();
+    }
+
+    /* Adatta il contenuto delle card allo spazio disponibile: se qualcosa non ci sta (nomi, note, ore), riduce in proporzione */
+    function adattaCard() {
+      const g = document.getElementById("grid-container");
+      const cards = Array.from(g.querySelectorAll(".card"));
+      if (!cards.length) return;
+      let f = 1;
+      g.style.setProperty("--fit", "1");
+      for (let i = 0; i < 6; i++) {
+        let peggiore = 1;
+        cards.forEach(c => {
+          if (c.scrollHeight > c.clientHeight + 1) peggiore = Math.min(peggiore, c.clientHeight / c.scrollHeight);
+          c.querySelectorAll(".op-name, .card-desc").forEach(e => {
+            if (e.scrollWidth > e.clientWidth + 1) peggiore = Math.min(peggiore, e.clientWidth / e.scrollWidth);
+          });
+        });
+        if (peggiore >= 1) break;
+        f = Math.max(0.5, f * peggiore * 0.97);
+        g.style.setProperty("--fit", String(f));
+      }
+    }
+    let timerAdatta = null;
+    window.addEventListener("resize", () => { clearTimeout(timerAdatta); timerAdatta = setTimeout(adattaCard, 150); });
+    document.addEventListener("fullscreenchange", () => { clearTimeout(timerAdatta); timerAdatta = setTimeout(adattaCard, 250); });
+
+    function gestisciClickGriglia(ev) {
+      const card = ev.target.closest(".card");
+      if (!card) return;
+      const m = datiLocales.macchine.find(x => x.id === card.dataset.id);
+      if (!m) return;
+
+      const bottone = ev.target.closest("button[data-azione]");
+      if (bottone) {
+        if (bottone.dataset.azione === "cq-ok") gestisciApprovazioneCQ(m);
+        else if (bottone.dataset.azione === "cq-ko") apriRifiutoCQInterno(m);
+        return;
+      }
+      openControlPanel(m);
+    }
+
+    /* ---------- Chiamate al server con esito controllato ---------- */
+
+    // nome: funzione lato server; args: parametri; opzioni.okMsg: messaggio di conferma facoltativo
+    function chiamaServer(nome, args, opzioni) {
+      opzioni = opzioni || {};
+      if (salvataggioInCorso) {
+        mostraToast("Un altro salvataggio è in corso, attendere un istante e riprovare.", "avviso");
+        return;
+      }
+      salvataggioInCorso = true;
+      aggiornaStatoConnessione();
+
+      const runner = google.script.run
+        .withSuccessHandler(res => {
+          salvataggioInCorso = false;
+          if (!res || res.success !== true) {
+            mostraToast("Operazione NON riuscita: " + String((res && res.error) || "risposta non valida dal server").replace(/[.\s]+$/, "") + ". Riprova.", "errore", 9000);
+          } else if (res.avviso) {
+            mostraToast("" + res.avviso, "avviso", 10000);
+          } else if (opzioni.okMsg) {
+            mostraToast(typeof opzioni.okMsg === "function" ? opzioni.okMsg(res) : opzioni.okMsg, "", 4000);
+          } else if (res.emailRisoltoInviata) {
+            mostraToast("Stato salvato ed email di guasto risolto inviata", "", 4000);
+          } else if (res.emailInviata) {
+            mostraToast("Stato salvato ed email inviata", "", 4000);
+          }
+          if (res && res.success === true && opzioni.dopo) opzioni.dopo(res);
+          aggiornaStatoConnessione();
+          aggiornaPannello();
+        })
+        .withFailureHandler(err => {
+          salvataggioInCorso = false;
+          mostraToast("Operazione NON riuscita: " + messaggioErrore(err).replace(/[.\s]+$/, "") + ". Verifica la connessione e riprova.", "errore", 9000);
+          aggiornaStatoConnessione();
+          aggiornaPannello();
+        });
+      runner[nome].apply(runner, [REPARTO].concat(args));
+    }
+
+    function salvaStato(id, stato, operatore, nota, inviaEmail, oggettoEmail) {
+      chiamaServer("salvaCambioMacchina", [id, stato, operatore, nota, inviaEmail === true, oggettoEmail || ""]);
+    }
+
+    /* ---------- Benestare CQ ---------- */
+
+    function gestisciApprovazioneCQ(m) {
+      salvaStato(m.id, m.stato, m.operatore, "CQ APPROVATO", false);
+    }
+
+    function apriRifiutoCQInterno(m) {
+      document.getElementById("cq-modal-id").value = m.id;
+      document.getElementById("cq-modal-stato").value = m.stato;
+      document.getElementById("cq-modal-operatore").value = m.operatore;
+      document.getElementById("cq-modal-mach-display").innerText = m.id;
+      document.getElementById("cq-modal-input-nota").value = "";
+      document.getElementById("cq-modal-articolo").value = "";
+      document.getElementById("cq-modal-impianto").value = m.id;
+      const selQ = document.getElementById("cq-modal-opq"), elQ = datiLocales.operatoriQualita || [];
+      selQ.innerHTML = '<option value="">' + (elQ.length ? "— Seleziona operatore di qualità —" : "Nessun nominativo (colonna B del foglio Operatori)") + '</option>' +
+        elQ.map(n => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join("");
+      document.getElementById("cq-modal-datetime").innerText = new Date().toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" });
+      document.getElementById("cq-modal-errore").style.display = "none";
+      aggiornaPulsantiCQ();
+      document.getElementById("cq-rifiuto-modal").style.display = "flex";
+    }
+
+    // L'email si può inviare solo con motivo, codice articolo, impianto e operatore di qualità compilati
+    function aggiornaPulsantiCQ() {
+      const v = id => document.getElementById(id).value.trim();
+      const motivo = v("cq-modal-input-nota");
+      const ok = motivo !== "" && v("cq-modal-articolo") !== "" && v("cq-modal-impianto") !== "" && v("cq-modal-opq") !== "";
+      const btn = document.getElementById("cq-btn-email");
+      btn.disabled = !ok;
+      btn.style.opacity = ok ? "1" : "0.4";
+      btn.style.cursor = ok ? "pointer" : "not-allowed";
+      document.getElementById("cq-modal-hint").style.color = (!ok && motivo !== "") ? "#f59e0b" : "#A0A0A0";
+      if (motivo !== "") document.getElementById("cq-modal-errore").style.display = "none";
+    }
+
+    function chiudiRifiutoCQInterno() {
+      document.getElementById("cq-rifiuto-modal").style.display = "none";
+    }
+
+    function salvaRifiutoCQInterno(conEmail) {
+      const idMacchina = document.getElementById("cq-modal-id").value;
+      const stato = document.getElementById("cq-modal-stato").value;
+      const operatore = document.getElementById("cq-modal-operatore").value;
+      const causaRifiuto = document.getElementById("cq-modal-input-nota").value.trim();
+      const articolo = document.getElementById("cq-modal-articolo").value.trim().toUpperCase();
+      const impianto = document.getElementById("cq-modal-impianto").value.trim().toUpperCase();
+      const operatoreQ = document.getElementById("cq-modal-opq").value.trim();
+
+      if (causaRifiuto === "") {
+        document.getElementById("cq-modal-errore").style.display = "block";
+        return;
+      }
+      if (conEmail && (articolo === "" || impianto === "" || operatoreQ === "")) return; // il pulsante è comunque disabilitato
+      chiudiRifiutoCQInterno();
+      const nota = "CQ NON APPROVATO: " + causaRifiuto + (articolo ? " [Art. " + articolo + "]" : "");
+      if (conEmail) {
+        chiamaServer("salvaCambioMacchina", [idMacchina, stato, operatore, nota, true, "", { tipo: "cq", articolo: articolo, impianto: impianto, operatoreQualita: operatoreQ, motivo: causaRifiuto }]);
+      } else {
+        salvaStato(idMacchina, stato, operatore, nota, false);
+      }
+    }
+
+    /* ---------- Pannello di controllo impianto ---------- */
+
+    function openControlPanel(macchina) {
+      document.getElementById("selected-id").value = macchina.id;
+      document.getElementById("modal-mach-name").innerText = macchina.descrizione || macchina.id;
+      document.getElementById("modal-mach-id").innerText = "ID REGISTRO: " + macchina.id + " | ORDINE ATTIVO: " + (macchina.odp ? macchina.odp.odp : "-");
+      document.getElementById("modal-note").value = pulisciNota(macchina.note);
+
+      const operatoreCorrente = (macchina.operatore || "Non assegnato").toString();
+      const selectOp = document.getElementById("select-operator");
+      selectOp.innerHTML = "";
+      const optNessuno = document.createElement("option");
+      optNessuno.value = "Non assegnato";
+      optNessuno.innerText = "-- Rimuovi Operatore --";
+      selectOp.appendChild(optNessuno);
+
+      const elenco = datiLocales.operatori.slice();
+      // Operatore assegnato ma non più in elenco: lo mantengo, altrimenti salvando verrebbe cancellato
+      if (operatoreCorrente !== "Non assegnato" && !elenco.some(op => op.toString() === operatoreCorrente)) {
+        elenco.unshift(operatoreCorrente);
+      }
+      elenco.forEach(op => {
+        const opt = document.createElement("option");
+        opt.value = op; opt.innerText = op;
+        if (op.toString() === operatoreCorrente) opt.selected = true;
+        selectOp.appendChild(opt);
+      });
+
+      const btnContainer = document.getElementById("stati-buttons-container");
+      btnContainer.innerHTML = "";
+      const statoCorrente = (macchina.stato || "").toString().trim();
+      datiLocales.stati.forEach(st => {
+        const btn = document.createElement("button");
+        btn.className = "btn-stato";
+        btn.innerText = st.toString();
+
+        const stString = st.toString().toLowerCase();
+
+        if (st.toString().trim() === statoCorrente) {
+          let colorato = false;
+          if (stString.includes("produzione")) { btn.className += " btn-sel-produzione"; colorato = true; }
+          if (stString.includes("attrezzaggio")) { btn.className += " btn-sel-attrezzaggio"; colorato = true; }
+          if (stString.includes("attrezzeria")) { btn.className += " btn-sel-stampo-attrezzeria"; colorato = true; }
+          if (stString.includes("guasto") || stString.includes("fermo")) { btn.className += " btn-sel-guasto"; colorato = true; }
+          if (stString.includes("pausa")) { btn.className += " btn-sel-pausa"; colorato = true; }
+          if (stString.includes("benestare cq")) { btn.className += " btn-sel-benestare-cq"; colorato = true; }
+          if (!colorato) btn.className += " btn-sel-generico";
+        }
+
+        btn.onclick = () => eseguiSalvataggio(st);
+        btnContainer.appendChild(btn);
+      });
+
+      document.getElementById("control-modal").style.display = "flex";
+    }
+
+    function closeModal() { document.getElementById("control-modal").style.display = "none"; }
+
+    function eseguiSalvataggio(statoScelto) {
+      const statoLower = statoScelto.toString().toLowerCase();
+      if (statoLower.includes("guasto")) {
+        statoTemporaneoGuasto = statoScelto;
+        document.getElementById("email-ask-modal").style.display = "flex";
+      } else {
+        eseguiSalvataggioDiretto(statoScelto);
+      }
+    }
+
+    function eseguiSalvataggioDiretto(statoScelto) {
+      const id = document.getElementById("selected-id").value;
+      const operatoreScelto = document.getElementById("select-operator").value;
+      const notaScelta = document.getElementById("modal-note").value;
+      closeModal();
+      salvaStato(id, statoScelto, operatoreScelto, notaScelta, false);
+    }
+
+    function annullaGuasto() {
+      document.getElementById("email-ask-modal").style.display = "none";
+      statoTemporaneoGuasto = "";
+    }
+
+    function salvaGuastoSenzaEmail() {
+      document.getElementById("email-ask-modal").style.display = "none";
+      const id = document.getElementById("selected-id").value;
+      const operatoreScelto = document.getElementById("select-operator").value;
+      const notaScelta = document.getElementById("modal-note").value;
+      closeModal();
+      salvaStato(id, statoTemporaneoGuasto, operatoreScelto, notaScelta, false);
+    }
+
+    function apriComposizioneEmail() {
+      document.getElementById("email-ask-modal").style.display = "none";
+      const id = document.getElementById("selected-id").value;
+      document.getElementById("email-subject").value = "SEGNALAZIONE GUASTO: IMPIANTO " + id;
+      document.getElementById("email-body").value = document.getElementById("modal-note").value;
+      document.getElementById("email-compose-modal").style.display = "flex";
+    }
+
+    function chiudiComposizioneEmail() { document.getElementById("email-compose-modal").style.display = "none"; }
+
+    function eseguiSalvataggioConEmail() {
+      const id = document.getElementById("selected-id").value;
+      const operatoreScelto = document.getElementById("select-operator").value;
+      const corpoNota = document.getElementById("email-body").value;
+      const oggetto = document.getElementById("email-subject").value;
+      chiudiComposizioneEmail();
+      closeModal();
+      salvaStato(id, statoTemporaneoGuasto, operatoreScelto, corpoNota, true, oggetto);
+    }
+
+    /* ---------- Reset cambio turno ---------- */
+
+    function apriModalReset() { document.getElementById("reset-confirm-modal").style.display = "flex"; }
+    function chiudiModalReset() { document.getElementById("reset-confirm-modal").style.display = "none"; }
+
+    function eseguiResetUniversale() {
+      chiudiModalReset();
+      chiamaServer("resetUniversaleOperatori", [], { okMsg: "Operatori azzerati su tutto il reparto" });
+    }
+
+    /* ---------- Avviso scorrevole globale ---------- */
+
+    function apriModalAvvisoGlobale() {
+      document.getElementById("input-avviso-globale").value = datiLocales.avvisoGlobale || "";
+      document.getElementById("global-ticker-modal").style.display = "flex";
+    }
+
+    function chiudiModalAvvisoGlobale() {
+      document.getElementById("global-ticker-modal").style.display = "none";
+    }
+
+    function confermaSalvataggioAvvisoGlobale() {
+      const testo = document.getElementById("input-avviso-globale").value;
+      chiudiModalAvvisoGlobale();
+      chiamaServer("salvaAvvisoGlobale", [testo], { okMsg: "Comunicato pubblicato" });
+    }
+
+    function svuotaAvvisoGlobale() {
+      chiudiModalAvvisoGlobale();
+      chiamaServer("salvaAvvisoGlobale", [""], { okMsg: "Comunicato rimosso" });
+    }
+  </script>
+</body>
+</html>

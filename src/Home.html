@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <?!= include('Stili') ?>
+</head>
+<body class="pagina">
+  <?!= include('Simboli') ?>
+  <div class="hub-wrap">
+    <div class="logo-container" style="margin-top: 10px;">
+      <svg class="logo-euroslot" role="img" aria-label="Euroslot"><use href="#logo-euroslot"/></svg>
+    </div>
+
+    <div class="hub-titolo">EuroslotHUB</div>
+    <div class="hub-sotto">Scegli il reparto</div>
+
+    <div class="hub-grid">
+      <? reparti.forEach(function (r) { ?>
+        <a class="hub-card" href="<?= r.url ?>" target="_top">
+          <svg class="ico-lg" aria-hidden="true"><use href="#i-<?= r.icona ?>"/></svg>
+          <span class="nome"><?= r.nome ?></span>
+          <span class="desc"><?= r.descrizione ?></span>
+          <? if (!r.configurato) { ?><span class="stato">Da configurare</span><? } ?>
+        </a>
+      <? }); ?>
+    </div>
+  </div>
+</body>
+</html>

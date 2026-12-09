@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <?!= include('Stili') ?>
+  <style>
+    .cal-nav { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 1.4vh; }
+    .btn-cal-nav { background-color: #28367F; border: 1px solid #2F76B8; color: #ffffff; font-family: "Montserrat", sans-serif; font-size: 2vh; font-weight: 800; padding: 0.8vh 2.2vh; border-radius: 4px; cursor: pointer; text-transform: uppercase; }
+    .btn-cal-nav:hover { background-color: #1e2a61; border-color: #3CB4A5; }
+    #cal-titolo-mese { font-size: 2.6vh; font-weight: 900; min-width: 300px; text-align: center; text-transform: uppercase; color: #ffffff; }
+    .cal-dow, .cal-griglia { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.8vh; }
+    .cal-dow div { text-align: center; font-size: 1.2vh; font-weight: 800; color: #A0A0A0; text-transform: uppercase; padding-bottom: 0.6vh; }
+    .cal-giorno { border: 1px solid #5A5A5A; border-radius: 6px; background-color: #161c2a; padding: 0.8vh 1vh; min-height: 10.5vh; cursor: pointer; display: flex; flex-direction: column; gap: 0.2vh; }
+    .cal-giorno:hover { background-color: #1f273a; }
+    .cal-giorno.aperto { border-left: 0.7vh solid #007878; }
+    .cal-giorno.chiuso { border-left: 0.7vh solid #e10019; }
+    .cal-giorno.assente { border-style: dashed; opacity: 0.45; }
+    .cal-giorno.passato { opacity: 0.6; }
+    .cal-giorno.oggi { outline: 2px solid #3CB4A5; }
+    .cal-num { font-size: 2.2vh; font-weight: 900; color: #ffffff; line-height: 1; }
+    .cal-stato { font-size: 1.3vh; font-weight: 800; letter-spacing: 0.5px; }
+    .cal-giorno.aperto .cal-stato { color: #3CB4A5; }
+    .cal-giorno.chiuso .cal-stato { color: #e10019; }
+    .cal-giorno.assente .cal-stato { color: #A0A0A0; }
+    .cal-det { font-size: 1.2vh; font-weight: 600; color: #DADADA; }
+    .cal-ora { font-size: 1.1vh; font-weight: 600; color: #A0A0A0; }
+    .cal-legenda { display: flex; gap: 22px; margin-top: 1.4vh; font-size: 1.2vh; font-weight: 600; color: #A0A0A0; flex-wrap: wrap; }
+    .cal-legenda span::before { content: ""; display: inline-block; width: 1.2vh; height: 1.2vh; margin-right: 6px; border-radius: 2px; vertical-align: -1px; }
+    .cal-legenda .l-aperto::before { background-color: #007878; }
+    .cal-legenda .l-chiuso::before { background-color: #e10019; }
+    .cal-legenda .l-assente::before { border: 1px dashed #A0A0A0; }
+    .cal-legenda .l-oggi::before { outline: 2px solid #3CB4A5; }
+    .cal-pagina { max-width: 1400px; margin: 0 auto; }
+    .cal-intro { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 2vh; }
+    .cal-turni-tab { margin-top: 1.4vh; font-size: 13px; font-weight: 600; color: #A0A0A0; }
+    .cal-turni-tab b { color: #DADADA; }
+  </style>
+</head>
+<body class="pagina">
+  <?!= include('Simboli') ?>
+  <div class="cal-pagina">
+    <?!= nav ?>
+
+    <div class="cal-intro">
+      <div class="logo-container">
+        <svg class="logo-euroslot" role="img" aria-label="Euroslot"><use href="#logo-euroslot"/></svg>
+        <div style="display: flex; flex-direction: column;">
+          <h1>Calendario giorni e turni &middot; <?= cfg.nome ?></h1>
+          <p id="cal-sottotitolo" style="color: #A0A0A0; font-size: 13px; font-weight: 500; margin-top: 2px;">Toccare un giorno per cambiarne l'apertura</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cal-nav">
+      <button class="btn-cal-nav" onclick="calMese(-1)" aria-label="Mese precedente"><svg class="ico" aria-hidden="true"><use href="#i-chev-l"/></svg></button>
+      <div id="cal-titolo-mese">--</div>
+      <button class="btn-cal-nav" onclick="calMese(1)" aria-label="Mese successivo"><svg class="ico" aria-hidden="true"><use href="#i-chev-r"/></svg></button>
+      <button class="btn-cal-nav" onclick="calOggi()" style="font-size: 1.4vh; margin-left: 12px;">Oggi</button>
+    </div>
+    <div class="cal-dow"><div>Lun</div><div>Mar</div><div>Mer</div><div>Gio</div><div>Ven</div><div>Sab</div><div>Dom</div></div>
+    <div id="cal-griglia" class="cal-griglia"></div>
+    <div class="cal-legenda">
+      <span class="l-aperto">Aperto (turni e orario)</span>
+      <span class="l-chiuso">Chiuso</span>
+      <span class="l-assente">Giorno non presente nel foglio (si aggiunge modificandolo)</span>
+      <span class="l-oggi">Oggi</span>
+    </div>
+    <div id="cal-turni-tab" class="cal-turni-tab"></div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Modale 8: Modifica di un giorno o di un intervallo -->
+  <div id="cal-edit-modal" class="modal-overlay" style="z-index: 96;">
+    <div class="modal-content" style="max-width: 620px;">
+      <div class="modal-header">
+        <div>
+          <div id="cal-edit-titolo" class="modal-title" style="font-size: 24px;">--</div>
+          <div id="cal-edit-sub" class="modal-subtitle"></div>
+        </div>
+        <button onclick="chiudiModificaGiorno()" class="btn-close">X ANNULLA</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Impianto:</label>
+        <div class="stati-grid">
+          <button id="cal-btn-aperto" class="btn-stato" onclick="calImpostaAperto(true)">Aperto</button>
+          <button id="cal-btn-chiuso" class="btn-stato" onclick="calImpostaAperto(false)">Chiuso</button>
+        </div>
+      </div>
+      <div id="cal-turni-group" class="form-group">
+        <label class="form-label">Turni aperti:</label>
+        <div class="stati-grid" style="grid-template-columns: repeat(3, 1fr);">
+          <button id="cal-btn-t1" class="btn-stato" onclick="calImpostaTurni(1)">1 turno</button>
+          <button id="cal-btn-t2" class="btn-stato" onclick="calImpostaTurni(2)">2 turni</button>
+          <button id="cal-btn-t3" class="btn-stato" onclick="calImpostaTurni(3)">3 turni</button>
+        </div>
+        <div id="cal-turni-hint" style="font-size: 12px; color: #A0A0A0; margin-top: 8px; font-weight: 600;"></div>
+      </div>
+      <div id="cal-formula-nota" style="display: none; color: #f59e0b; font-size: 13px; font-weight: 700; margin-bottom: 16px;">I turni di questo giorno sono calcolati da una formula del foglio: qui si imposta solo se l'impianto è aperto o chiuso.</div>
+      <div id="cal-assente-nota" style="display: none; color: #f59e0b; font-size: 13px; font-weight: 700; margin-bottom: 16px;">Questo giorno non è ancora nel foglio: verrà aggiunto, insieme agli eventuali giorni mancanti prima di lui.</div>
+      <div class="form-group">
+        <label class="form-label">Applica lo stesso valore fino al giorno (facoltativo, per ferie o ponti):</label>
+        <input type="date" id="cal-edit-fine" class="form-input">
+      </div>
+      <div id="cal-edit-errore" class="form-errore"></div>
+      <div class="stati-grid">
+        <button onclick="salvaModificaCalendario()" class="btn-confirm-action" style="background-color: #007878; font-size: 16px; padding: 16px;">SALVA</button>
+        <button onclick="chiudiModificaGiorno()" class="btn-cancel-action" style="font-size: 16px; padding: 16px;">ANNULLA</button>
+      </div>
+    </div>
+  </div>
+
+  <?!= include('ScriptComune') ?>
+  <script>
+    const REPARTO = <?!= repartoJson ?>;
+    let salvataggioInCorso = false;
+
+    // Chiamata al server con esito controllato (come nella dashboard)
+    function chiamaServer(nome, args, opzioni) {
+      opzioni = opzioni || {};
+      if (salvataggioInCorso) {
+        mostraToast("Un altro salvataggio è in corso, attendere un istante e riprovare.", "avviso");
+        return;
+      }
+      salvataggioInCorso = true;
+      const runner = google.script.run
+        .withSuccessHandler(res => {
+          salvataggioInCorso = false;
+          if (!res || res.success !== true) {
+            mostraToast("Operazione NON riuscita: " + String((res && res.error) || "risposta non valida dal server").replace(/[.\s]+$/, "") + ". Riprova.", "errore", 9000);
+          } else if (res.avviso) {
+            mostraToast("" + res.avviso, "avviso", 10000);
+          } else if (opzioni.okMsg) {
+            mostraToast(typeof opzioni.okMsg === "function" ? opzioni.okMsg(res) : opzioni.okMsg, "", 4000);
+          }
+          if (res && res.success === true && opzioni.dopo) opzioni.dopo(res);
+        })
+        .withFailureHandler(err => {
+          salvataggioInCorso = false;
+          mostraToast("Operazione NON riuscita: " + messaggioErrore(err).replace(/[.\s]+$/, "") + ". Verifica la connessione e riprova.", "errore", 9000);
+        });
+      runner[nome].apply(runner, [REPARTO].concat(args));
+    }
+
+    const MESI_IT = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
+    const GIORNI_LUNGHI_IT = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"];
+    let calAnno = 0, calMeseCorrente = 0, calDati = null, calRichiesta = 0;
+    let calGiornoSel = null, editAperto = true, editTurni = 2;
+
+    function formattaChiave(chiave) { return chiave.slice(8, 10) + "/" + chiave.slice(5, 7) + "/" + chiave.slice(0, 4); }
+
+    function calMese(delta) {
+      calMeseCorrente += delta;
+      if (calMeseCorrente < 1) { calMeseCorrente = 12; calAnno--; }
+      if (calMeseCorrente > 12) { calMeseCorrente = 1; calAnno++; }
+      caricaMeseCalendario();
+    }
+
+    function calOggi() {
+      const oggi = new Date();
+      calAnno = oggi.getFullYear();
+      calMeseCorrente = oggi.getMonth() + 1;
+      caricaMeseCalendario();
+    }
+
+    function messaggioCalendario(testo, errore) {
+      const griglia = document.getElementById("cal-griglia");
+      griglia.innerHTML = "";
+      const div = document.createElement("div");
+      div.className = "loader";
+      div.style.padding = "6vh 0";
+      if (errore) div.style.color = "#e10019";
+      div.textContent = testo;
+      griglia.appendChild(div);
+    }
+
+    function caricaMeseCalendario() {
+      const id = ++calRichiesta;
+      document.getElementById("cal-titolo-mese").textContent = MESI_IT[calMeseCorrente - 1] + " " + calAnno;
+      messaggioCalendario("Caricamento calendario…", false);
+      google.script.run
+        .withSuccessHandler(res => { if (id === calRichiesta) renderMeseCalendario(res); })
+        .withFailureHandler(err => { if (id === calRichiesta) messaggioCalendario("Impossibile leggere il calendario: " + messaggioErrore(err), true); })
+        .getCalendarioMese(REPARTO, calAnno, calMeseCorrente);
+    }
+
+    function renderMeseCalendario(res) {
+      if (!res || res.success !== true) {
+        messaggioCalendario("Impossibile leggere il calendario: " + ((res && res.error) || "risposta non valida"), true);
+        return;
+      }
+      calDati = res;
+      const griglia = document.getElementById("cal-griglia");
+      griglia.innerHTML = "";
+
+      const vuoti = (res.giorni[0].dow + 6) % 7;            // la settimana inizia da lunedì
+      for (let i = 0; i < vuoti; i++) {
+        const v = document.createElement("div");
+        v.className = "cal-vuoto";
+        griglia.appendChild(v);
+      }
+
+      res.giorni.forEach(g => {
+        const aperto = g.presente && g.lavorativo && g.finestre.length > 0;
+        let cls = "cal-giorno " + (!g.presente ? "assente" : (aperto ? "aperto" : "chiuso"));
+        if (g.chiave === res.oggi) cls += " oggi"; else if (g.chiave < res.oggi) cls += " passato";
+
+        let stato = "—", dettaglio = "Non nel foglio", orario = "";
+        if (g.presente && aperto) {
+          stato = "APERTO";
+          dettaglio = g.finestre.length + (g.finestre.length === 1 ? " turno" : " turni");
+          orario = g.finestre[0].oraInizio + "–" + g.finestre[g.finestre.length - 1].oraFine;
+        } else if (g.presente) {
+          stato = "CHIUSO";
+          dettaglio = g.lavorativo ? "Lavorativo, 0 turni" : "";
+        }
+
+        const d = document.createElement("div");
+        d.className = cls;
+        d.dataset.chiave = g.chiave;
+        d.innerHTML = `<div class="cal-num">${g.giorno}</div><div class="cal-stato">${stato}</div><div class="cal-det">${esc(dettaglio)}</div><div class="cal-ora">${esc(orario)}</div>`;
+        griglia.appendChild(d);
+      });
+
+      document.getElementById("cal-sottotitolo").textContent = "Toccare un giorno per cambiarne l'apertura. Il foglio copre dal " + formattaChiave(res.primoGiorno) + " al " + formattaChiave(res.ultimoGiorno) + ".";
+    }
+
+    /* ----- Modifica di un giorno / intervallo ----- */
+
+    function clickGiornoCalendario(ev) {
+      const tessera = ev.target.closest(".cal-giorno");
+      if (!tessera) return;
+      apriModificaGiorno(tessera.dataset.chiave);
+    }
+
+    function apriModificaGiorno(chiave) {
+      const g = calDati && calDati.giorni.find(x => x.chiave === chiave);
+      if (!g) return;
+      calGiornoSel = g;
+
+      const aperto = g.presente && g.lavorativo && g.finestre.length > 0;
+      editAperto = g.presente ? aperto : (g.dow >= 1 && g.dow <= 5);
+      editTurni = (g.presente && g.finestre.length > 0) ? Math.min(3, Math.max(1, g.turni)) : (g.dow === 6 ? 1 : 2);
+
+      document.getElementById("cal-edit-titolo").textContent = GIORNI_LUNGHI_IT[g.dow] + " " + formattaChiave(chiave);
+      document.getElementById("cal-edit-sub").textContent = g.presente ? (aperto ? "Attualmente: aperto, " + g.finestre.length + (g.finestre.length === 1 ? " turno" : " turni") : "Attualmente: chiuso") : "Giorno non presente nel foglio";
+      document.getElementById("cal-assente-nota").style.display = g.presente ? "none" : "block";
+      document.getElementById("cal-formula-nota").style.display = g.turniFormula ? "block" : "none";
+      const fine = document.getElementById("cal-edit-fine");
+      fine.value = chiave;
+      fine.min = chiave;
+      document.getElementById("cal-edit-errore").style.display = "none";
+      aggiornaModificaGiorno();
+      document.getElementById("cal-edit-modal").style.display = "flex";
+    }
+
+    function chiudiModificaGiorno() { document.getElementById("cal-edit-modal").style.display = "none"; }
+
+    function calImpostaAperto(valore) { editAperto = valore; aggiornaModificaGiorno(); }
+    function calImpostaTurni(n) { editTurni = n; aggiornaModificaGiorno(); }
+
+    function aggiornaModificaGiorno() {
+      const g = calGiornoSel;
+      document.getElementById("cal-btn-aperto").className = "btn-stato" + (editAperto ? " btn-sel-produzione" : "");
+      document.getElementById("cal-btn-chiuso").className = "btn-stato" + (!editAperto ? " btn-sel-guasto" : "");
+
+      const mostraTurni = editAperto && !g.turniFormula;
+      document.getElementById("cal-turni-group").style.display = mostraTurni ? "block" : "none";
+      const tabella = (g.dow === 6) ? calDati.tabellaTurni.sabato : calDati.tabellaTurni.feriali;
+      if (editTurni > tabella.length) editTurni = tabella.length;
+      for (let n = 1; n <= 3; n++) {
+        const b = document.getElementById("cal-btn-t" + n);
+        b.disabled = n > tabella.length;
+        b.style.opacity = b.disabled ? "0.35" : "1";
+        b.className = "btn-stato" + (editTurni === n ? " btn-sel-generico" : "");
+      }
+      const orari = tabella.map((t, i) => (i + 1) + " turno: " + t.replace("-", "–"));
+      document.getElementById("cal-turni-hint").textContent = orari.join("  ·  ") + (g.dow === 6 ? "  (il 3° turno non è previsto di sabato)" : "");
+    }
+
+    function giorniTra(da, a) {
+      const p = s => { const x = s.split("-").map(Number); return Date.UTC(x[0], x[1] - 1, x[2]); };
+      return Math.round((p(a) - p(da)) / 86400000);
+    }
+
+    function salvaModificaCalendario() {
+      const g = calGiornoSel;
+      const inizio = g.chiave;
+      const fine = document.getElementById("cal-edit-fine").value || inizio;
+      const errore = document.getElementById("cal-edit-errore");
+
+      if (fine < inizio) { errore.textContent = "Il giorno finale non può precedere quello iniziale."; errore.style.display = "block"; return; }
+      if (giorniTra(inizio, fine) + 1 > 62) { errore.textContent = "Si possono modificare al massimo 62 giorni per volta."; errore.style.display = "block"; return; }
+
+      chiudiModificaGiorno();
+      const turniDaInviare = (editAperto && !g.turniFormula) ? editTurni : null;
+      chiamaServer("salvaCalendario", [inizio, fine, editAperto, turniDaInviare], {
+        okMsg: res => "Calendario aggiornato: " + res.modificati + (res.modificati === 1 ? " giorno" : " giorni") + (res.aggiunti ? " (" + res.aggiunti + " aggiunti al foglio)" : ""),
+        dopo: caricaMeseCalendario
+      });
+    }
+
+    document.getElementById("cal-griglia").addEventListener("click", clickGiornoCalendario);
+
+    // Orari dei turni sotto la griglia
+    const _renderMeseOriginale = renderMeseCalendario;
+    renderMeseCalendario = function (res) {
+      _renderMeseOriginale(res);
+      const el = document.getElementById("cal-turni-tab");
+      if (res && res.success === true && res.tabellaTurni) {
+        const f = res.tabellaTurni.feriali.map((t, i) => (i + 1) + "° " + t.replace("-", "–")).join("  ·  ");
+        const s = res.tabellaTurni.sabato.map((t, i) => (i + 1) + "° " + t.replace("-", "–")).join("  ·  ");
+        el.innerHTML = "<b>Orari turni</b> &mdash; feriali: " + esc(f) + " &nbsp;|&nbsp; sabato: " + esc(s);
+      } else {
+        el.textContent = "";
+      }
+    };
+
+    document.addEventListener("DOMContentLoaded", calOggi);
+  </script>
+</body>
+</html>

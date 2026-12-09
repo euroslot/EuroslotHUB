@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #060810; }
+    iframe.pg { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #060810; }
+    #hub-fs { position: fixed; top: 6px; right: 6px; z-index: 2147483647; width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center;
+      background: rgba(22, 28, 42, 0.85); border: 1px solid #5A5A5A; border-radius: 4px; cursor: pointer; opacity: 0.8; }
+    #hub-fs:hover { opacity: 1; border-color: #3CB4A5; background: #1f273a; }
+    #hub-fs svg { width: 16px; height: 16px; fill: none; stroke: #DADADA; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    #hub-az { position: fixed; top: 6px; right: 40px; z-index: 2147483647; width: 28px; height: 28px; padding: 0; display: none; align-items: center; justify-content: center;
+      background: rgba(22, 28, 42, 0.85); border: 1px solid #5A5A5A; border-radius: 4px; cursor: pointer; opacity: 0.8; }
+    #hub-az.on { display: flex; }
+    #hub-az:hover { opacity: 1; border-color: #3CB4A5; background: #1f273a; }
+    #hub-az svg { width: 16px; height: 16px; fill: none; stroke: #DADADA; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    #hub-az.giro svg { animation: gira 0.8s linear infinite; }
+    @keyframes gira { to { transform: rotate(360deg); } }
+    #hub-fs .esci { display: none; }
+    #hub-fs.attivo .entra { display: none; }
+    #hub-fs.attivo .esci { display: block; }
+    #hub-carica { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: #3CB4A5; z-index: 2147483646; transition: width 0.4s ease; }
+  </style>
+</head>
+<body>
+  <div id="hub-carica"></div>
+  <button type="button" id="hub-az" title="Aggiorna" aria-label="Aggiorna">
+    <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>
+  </button>
+  <button type="button" id="hub-fs" title="Schermo intero" aria-label="Schermo intero">
+    <svg class="entra" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    <svg class="esci" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+  </button>
+  <script>
+    const BASE = <?!= baseUrl ?>;
+    const PRIMA = <?!= prima ?>;
+
+    /* ---------- Schermo intero ----------
+       Si attiva SOLO con il pulsante in alto a destra. Il guscio non viene mai ricaricato, quindi lo schermo intero
+       resta attivo mentre si cambia pagina. Se la pagina dovesse ricaricarsi (caso di emergenza), il browser richiede
+       un gesto dell'utente: in quel caso, e solo se lo schermo intero era stato attivato con il pulsante, lo si ripristina
+       al primo tocco. Uscendo con Esc o con il pulsante non viene più riattivato da solo. */
+    const btnFs = document.getElementById("hub-fs");
+    let voluto = false;
+    try { voluto = sessionStorage.getItem("hubFs") === "1"; } catch (x) {}
+    function memorizza(v) {
+      voluto = v;
+      try { if (v) sessionStorage.setItem("hubFs", "1"); else sessionStorage.removeItem("hubFs"); } catch (x) {}
+    }
+    function entraFs() {
+      try {
+        const e = document.documentElement;
+        const p = e.requestFullscreen ? e.requestFullscreen() : null;
+        if (p && p.catch) p.catch(function () {});
+      } catch (x) {}
+    }
+    function hubToggleFs() {
+      if (document.fullscreenElement) { memorizza(false); try { document.exitFullscreen(); } catch (x) {} }
+      else { memorizza(true); entraFs(); }
+    }
+    // Chiamata dai gesti nelle pagine interne: ripristina lo schermo intero solo se era stato attivato con il pulsante
+    function hubGesto() {
+      if (voluto && !document.fullscreenElement) entraFs();
+    }
+    btnFs.addEventListener("click", hubToggleFs);
+    document.addEventListener("fullscreenchange", function () {
+      const on = !!document.fullscreenElement;
+      btnFs.classList.toggle("attivo", on);
+      if (!on) memorizza(false);   // uscito con Esc o con il pulsante: non lo riattivo da solo
+    });
+    document.addEventListener("pointerdown", hubGesto, true);
+    document.addEventListener("keydown", hubGesto, true);
+
+    /* ---------- Pagine ---------- */
+    let corrente = null;
+    // Azione propria della pagina (es. Aggiorna dati): la pagina la registra con hubAzione(titolo, funzione)
+    let azione = null;
+    const btnAz = document.getElementById("hub-az");
+    function hubAzione(titolo, fn) { azione = { titolo: titolo, fn: fn }; }
+    function mostraAzione() {
+      btnAz.classList.toggle("on", !!azione);
+      if (azione) { btnAz.title = azione.titolo; btnAz.setAttribute("aria-label", azione.titolo); }
+    }
+    btnAz.addEventListener("click", function () {
+      if (!azione || btnAz.classList.contains("giro")) return;
+      btnAz.classList.add("giro");
+      let r; try { r = azione.fn(); } catch (x) {}
+      Promise.resolve(r).then(function () {}, function () {}).then(function () { setTimeout(function () { btnAz.classList.remove("giro"); }, 400); });
+    });
+    const barra = document.getElementById("hub-carica");
+
+    // Codice aggiunto a ogni pagina: collega google.script.run, intercetta i link interni e inoltra i gesti
+    function iniezione() {
+      return "<script>(function(){window.google=parent.google;var B=" + JSON.stringify(BASE) + ";" +
+        "document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;" +
+        "var h=a.getAttribute('href');if(!h||h.indexOf(B)!==0)return;e.preventDefault();parent.hubVai(h);},true);" +
+        "addEventListener('pointerdown',function(){parent.hubGesto();},true);" +
+        "addEventListener('keydown',function(){parent.hubGesto();},true);" +
+        "})();<\/script>";
+    }
+
+    function fallback(html) {
+      // Se la cornice non funziona in questo ambiente: pagina normale (schermo intero solo con F11)
+      document.open(); document.write(html); document.close();
+    }
+
+    function mostra(html) {
+      const f = document.createElement("iframe");
+      f.className = "pg";
+      f.style.visibility = "hidden";
+      const vecchio = corrente;
+      azione = null;
+      let finito = false;
+      const timer = setTimeout(function () { if (!finito) { finito = true; fallback(html); } }, 8000);
+      f.onload = function () {
+        if (finito) return;
+        finito = true;
+        clearTimeout(timer);
+        try { void f.contentWindow.document.body; } catch (x) { fallback(html); return; }
+        f.style.visibility = "visible";
+        if (vecchio && vecchio.parentNode) vecchio.parentNode.removeChild(vecchio);
+        corrente = f;
+        mostraAzione();
+        barra.style.width = "0";
+      };
+      f.srcdoc = html.replace("<head>", "<head>" + iniezione());
+      document.body.appendChild(f);
+    }
+
+    function hubVai(href) {
+      let u;
+      try { u = new URL(href); } catch (x) { window.open(href, "_top"); return; }
+      barra.style.width = "60%";
+      google.script.run
+        .withSuccessHandler(mostra)
+        .withFailureHandler(function () { window.open(href, "_top"); })
+        .getPaginaHtml(u.searchParams.get("reparto") || "", u.searchParams.get("pagina") || "");
+    }
+
+    mostra(PRIMA);
+  </script>
+</body>
+</html>
