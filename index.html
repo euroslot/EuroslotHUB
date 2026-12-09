@@ -45,7 +45,7 @@ const MODO = "redirect";
   const url = APP_URL + location.search + location.hash;
   apri.href = url; apri.hidden = false;
   if (MODO === "iframe") {
-    const f = document.createElement("iframe");
+    const f = document.createElement("redirect");
     f.src = url; f.title = "EuroslotHUB"; f.allow = "fullscreen; clipboard-write";
     f.setAttribute("allowfullscreen", "");
     document.body.appendChild(f);
