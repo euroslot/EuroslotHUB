@@ -76,7 +76,7 @@ const MODO = "iframe";
     const o = String(e.origin || "");
     if (e.data && e.data.hub === "pronto" && (/\.googleusercontent\.com$/.test(o) || o === "https://script.google.com")) chiudiSplash();
   });
-  setTimeout(chiudiSplash, 40000);
+  setTimeout(chiudiSplash, 20000);
   // gli eventuali parametri dell'indirizzo (?reparto=... e simili) vengono passati all'applicazione
   const url = APP_URL + location.search + location.hash;
   apri.href = url; apri.hidden = false;
@@ -84,6 +84,8 @@ const MODO = "iframe";
     const f = document.createElement("iframe");
     f.src = url; f.title = "EuroslotHUB"; f.allow = "fullscreen; clipboard-write";
     f.setAttribute("allowfullscreen", "");
+    // rete di sicurezza: se il segnale "pronto" non arriva (guscio non aggiornato), il logo si toglie 8 secondi dopo il caricamento della cornice
+    f.addEventListener("load", function () { setTimeout(chiudiSplash, 8000); });
     document.body.appendChild(f);
   } else {
     location.replace(url);
