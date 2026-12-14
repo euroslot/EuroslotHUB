@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risultati di produzione - EuroslotHUB</title>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; background: #0b1020; overflow: hidden; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #0b1020; }
+  #msg { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; color: #dadada; font: 600 28px/1.4 Arial, sans-serif; text-align: center; padding: 40px; }
+</style>
+</head>
+<body>
+<div id="msg"></div>
+<script>
+// Indirizzo della distribuzione "Chiunque" (quella dei monitor), SENZA la chiave: la chiave si mette nel link del display, non qui.
+// Esempio: "https://script.google.com/macros/s/XXXXXXXX/exec"
+const APP_URL_SCHERMO = "https://script.google.com/macros/s/AKfycbzFgZJ9iIOhnEuThuUUwaI5Bc1myj-4PwwYt8bT_2dvL49VIjWK8WGHbJC7l9CcvmfoWA/exec";
+
+(function () {
+  if (!APP_URL_SCHERMO.startsWith("https://")) {
+    var m = document.getElementById("msg"); m.style.display = "flex";
+    m.textContent = "Manca l'indirizzo della distribuzione: imposta APP_URL_SCHERMO in schermo.html.";
+    return;
+  }
+  // i parametri del link (?reparto=schermo&chiave=...&durata=...) vengono passati all'applicazione
+  var f = document.createElement("iframe");
+  f.src = APP_URL_SCHERMO + location.search;
+  f.allow = "fullscreen";
+  f.setAttribute("allowfullscreen", "");
+  document.body.appendChild(f);
+})();
+</script>
+</body>
+</html>
